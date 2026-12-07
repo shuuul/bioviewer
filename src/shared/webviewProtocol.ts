@@ -90,7 +90,7 @@ export type WebviewToExtensionMessage =
   | { command: "debug"; message: string }
   | { command: "loadResult"; requestId: string; success: true; tabId?: string }
   | { command: "loadResult"; requestId: string; success: false; error: string; tabId?: string }
-  | { command: "saveFile"; requestId: string; filename: string; data: Uint8Array }
+  | { command: "saveFile"; requestId: string; filename: string; data: Uint8Array; gzipped?: boolean }
   | { command: "updateSettings"; settings: ViewerSettings }
   /** The viewer's own file picker action; `tabId` scopes it to the workspace tab it was invoked in. */
   | { command: "openFiles"; tabId?: string };
@@ -134,7 +134,8 @@ export function isWebviewToExtensionMessage(value: unknown): value is WebviewToE
         (value.success === false && hasString(value, "error"))
       ) && (value.tabId === undefined || typeof value.tabId === "string");
     case "saveFile":
-      return hasRequestId(value) && hasString(value, "filename") && value.data instanceof Uint8Array;
+      return hasRequestId(value) && hasString(value, "filename") && value.data instanceof Uint8Array &&
+        (value.gzipped === undefined || typeof value.gzipped === "boolean");
     case "updateSettings":
       return isViewerSettings(value.settings);
     case "openFiles":

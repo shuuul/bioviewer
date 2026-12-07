@@ -28,6 +28,13 @@ suite("BioViewer Load Protocol", () => {
         assert.ok(!isExtensionToWebviewMessage({ ...base, target: "new" }));
     });
 
+    test("The saveFile message accepts an optional gzip flag", () => {
+        assert.ok(isWebviewToExtensionMessage({ command: "saveFile", requestId: "1", filename: "x.tif", data: new Uint8Array(4) }));
+        assert.ok(isWebviewToExtensionMessage({ command: "saveFile", requestId: "1", filename: "x.tif", data: new Uint8Array(4), gzipped: true }));
+        assert.ok(!isWebviewToExtensionMessage({ command: "saveFile", requestId: "1", filename: "x.tif", data: new Uint8Array(4), gzipped: "yes" }));
+        assert.ok(!isWebviewToExtensionMessage({ command: "saveFile", requestId: "1", filename: "x.tif", data: [1, 2] }));
+    });
+
     test("The openFiles message accepts an optional tab scope", () => {
         assert.ok(isWebviewToExtensionMessage({ command: "openFiles" }));
         assert.ok(isWebviewToExtensionMessage({ command: "openFiles", tabId: "tab-2" }));

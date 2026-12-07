@@ -7,6 +7,14 @@ import { WorkspaceController } from "./workspaceController";
 
 const vscode = acquireVsCodeApi();
 
+/** Exported files at or above this size are gzipped before crossing back to the extension host. */
+const SAVE_GZIP_MIN_BYTES = 256 * 1024;
+
+async function gzip(bytes: Uint8Array): Promise<Uint8Array> {
+  const stream = new Blob([bytes.buffer as ArrayBuffer]).stream().pipeThrough(new CompressionStream("gzip"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
 export function postToExtension(message: WebviewToExtensionMessage): void {
   vscode.postMessage(message);
 }
@@ -74,10 +82,15 @@ export class ExtensionBridge {
 
   saveFile: SaveFile = async (file, filename) => {
     const data = new Uint8Array(await file.arrayBuffer());
+    // In remote sessions these bytes cross the network back to the extension host, so large
+    // payloads are gzipped first; the host gunzips before writing. Small files cost more to
+    // compress than they save.
+    const gzipped = data.byteLength >= SAVE_GZIP_MIN_BYTES;
+    const payload = gzipped ? await gzip(data) : data;
     const requestId = String(++this.nextSaveId);
     await new Promise<void>((resolve, reject) => {
       this.pendingSaves.set(requestId, { resolve, reject });
-      postToExtension({ command: "saveFile", requestId, filename, data });
+      postToExtension({ command: "saveFile", requestId, filename, data: payload, ...(gzipped ? { gzipped } : {}) });
     });
   };
 

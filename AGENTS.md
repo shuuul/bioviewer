@@ -164,6 +164,13 @@ runs on the **local** machine. Data placement is a deliberate trade-off:
   crosses the network anyway for display, so the compute input is already local; moving compute
   back to the remote host would only pay off when the analysis input is large and the result
   small (fitting scores, per-residue metrics).
+- **Exports travel back compressed**: image/structure/map/scene exports produced in the webview
+  must cross the network to the extension host for saving (the save dialog writes through the
+  remote filesystem). `saveFile` payloads at or above 256 KB are gzipped in the webview
+  (`CompressionStream`) and gunzipped on the host before writing — uncompressed TIFFs, mmCIF
+  structures, and MRC maps compress well, and small files are sent raw.
+- **Database loads bypass the remote channel**: PDB/AlphaFold/EMDB downloads are plain HTTPS
+  fetches from the local webview to the internet and never touch the extension host connection.
 - **The escape hatch exists upstream but is unwired**: `MolStudioOptions.computeBackend`
   (`@molstudio/core`) can offload `superpose`, `simulateMap`, and `fitToMap` to
   `@molstudio/protocol/native`'s `NativeComputeClient`, which spawns the Rust `molstudio-compute`

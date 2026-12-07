@@ -1,4 +1,6 @@
 import * as vscode from "vscode";
+import { promisify } from "util";
+import { gunzip } from "zlib";
 import * as fs from "fs";
 import * as path from "path";
 import * as crypto from "crypto";
@@ -229,7 +231,7 @@ export class BioViewerPanel {
             break;
 
           case "saveFile":
-            void this._saveFile(rawMessage.requestId, rawMessage.filename, rawMessage.data);
+            void this._saveFile(rawMessage.requestId, rawMessage.filename, rawMessage.data, rawMessage.gzipped);
             break;
 
           case "updateSettings":
@@ -247,7 +249,7 @@ export class BioViewerPanel {
   }
 
   /** Asks where to save a file exported by the viewer, writes it, and reports the outcome back. */
-  private async _saveFile(requestId: string, filename: string, data: Uint8Array): Promise<void> {
+  private async _saveFile(requestId: string, filename: string, data: Uint8Array, gzipped?: boolean): Promise<void> {
     const reply = (message: ExtensionToWebviewMessage): void => {
       void this._panel.webview.postMessage(message);
     };
@@ -262,7 +264,9 @@ export class BioViewerPanel {
         reply({ command: "saveResult", requestId, success: true });
         return;
       }
-      await vscode.workspace.fs.writeFile(target, data);
+      // Large exports are gzipped in the webview for the trip back to the host.
+      const bytes = gzipped ? await gunzipAsync(data) : data;
+      await vscode.workspace.fs.writeFile(target, bytes);
       BioViewerPanel._outputChannel.appendLine(`image saved: ${target.fsPath}`);
       reply({ command: "saveResult", requestId, success: true });
     } catch (error) {
@@ -577,6 +581,8 @@ export class BioViewerPanel {
     }
   }
 }
+
+const gunzipAsync = promisify(gunzip);
 
 function escapeAttribute(value: string): string {
   return value
