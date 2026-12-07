@@ -1,5 +1,9 @@
 import type { SaveFile } from "@molstudio/react";
-import type { LoadMessage, SaveResultMessage, WebviewToExtensionMessage } from "../../shared/webviewProtocol";
+import type {
+  LoadMessage,
+  SaveResultMessage,
+  WebviewToExtensionMessage,
+} from "../../shared/webviewProtocol";
 import { isExtensionToWebviewMessage } from "../../shared/webviewProtocol";
 import { getErrorMessage } from "../../shared/errors";
 import { ViewerController, type ViewerBackend } from "./viewerController";
@@ -11,7 +15,9 @@ const vscode = acquireVsCodeApi();
 const SAVE_GZIP_MIN_BYTES = 256 * 1024;
 
 async function gzip(bytes: Uint8Array): Promise<Uint8Array> {
-  const stream = new Blob([bytes.buffer as ArrayBuffer]).stream().pipeThrough(new CompressionStream("gzip"));
+  const stream = new Blob([bytes.buffer as ArrayBuffer])
+    .stream()
+    .pipeThrough(new CompressionStream("gzip"));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
@@ -30,7 +36,10 @@ export interface LoadSink {
  */
 export class ExtensionBridge {
   private sink: LoadSink | null = null;
-  private readonly pendingSaves = new Map<string, { resolve: () => void; reject: (error: Error) => void }>();
+  private readonly pendingSaves = new Map<
+    string,
+    { resolve: () => void; reject: (error: Error) => void }
+  >();
   private nextSaveId = 0;
 
   constructor() {
@@ -38,7 +47,10 @@ export class ExtensionBridge {
       if (!isExtensionToWebviewMessage(event.data)) {
         const command = (event.data as { command?: unknown } | null)?.command;
         if (typeof command === "string") {
-          postToExtension({ command: "error", error: `The viewer received a malformed ${command} message.` });
+          postToExtension({
+            command: "error",
+            error: `The viewer received a malformed ${command} message.`,
+          });
         }
         return;
       }
@@ -49,14 +61,25 @@ export class ExtensionBridge {
         this.sink.enqueue(message);
       } else {
         // The extension only sends loads after `ready`, which attaching posts.
-        postToExtension({ command: "loadResult", requestId: message.requestId, success: false, error: "The viewer has not started." });
+        postToExtension({
+          command: "loadResult",
+          requestId: message.requestId,
+          success: false,
+          error: "The viewer has not started.",
+        });
       }
     });
     window.addEventListener("error", (event) => {
-      postToExtension({ command: "error", error: `Webview error: ${event.error?.message ?? event.message}` });
+      postToExtension({
+        command: "error",
+        error: `Webview error: ${event.error?.message ?? event.message}`,
+      });
     });
     window.addEventListener("unhandledrejection", (event) => {
-      postToExtension({ command: "error", error: `Promise rejection: ${getErrorMessage(event.reason)}` });
+      postToExtension({
+        command: "error",
+        error: `Promise rejection: ${getErrorMessage(event.reason)}`,
+      });
     });
   }
 
@@ -90,7 +113,13 @@ export class ExtensionBridge {
     const requestId = String(++this.nextSaveId);
     await new Promise<void>((resolve, reject) => {
       this.pendingSaves.set(requestId, { resolve, reject });
-      postToExtension({ command: "saveFile", requestId, filename, data: payload, ...(gzipped ? { gzipped } : {}) });
+      postToExtension({
+        command: "saveFile",
+        requestId,
+        filename,
+        data: payload,
+        ...(gzipped ? { gzipped } : {}),
+      });
     });
   };
 

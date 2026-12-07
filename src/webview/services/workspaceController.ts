@@ -1,6 +1,10 @@
 import type { MolStudio } from "@molstudio/core";
 import type { StudioWorkspaceHandle, WorkspaceTabSpec } from "@molstudio/react";
-import type { LoadMessage, LoadTarget, WebviewToExtensionMessage } from "../../shared/webviewProtocol";
+import type {
+  LoadMessage,
+  LoadTarget,
+  WebviewToExtensionMessage,
+} from "../../shared/webviewProtocol";
 import { ViewerController } from "./viewerController";
 
 type Reporter = (message: WebviewToExtensionMessage) => void;

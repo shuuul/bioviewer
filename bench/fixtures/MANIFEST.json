@@ -5,11 +5,7 @@
       "name": "emd_10275",
       "accession": "EMD-10275",
       "file": "emd_10275.map.gz",
-      "dims": [
-        300,
-        300,
-        300
-      ],
+      "dims": [300, 300, 300],
       "voxels": 27000000,
       "compressedBytes": 8541950,
       "uncompressedBytes": 108001024,
@@ -20,11 +16,7 @@
       "name": "emd_10275_nonperiodic",
       "accession": "EMD-10275 (header-modified copy)",
       "file": "emd_10275_nonperiodic.map.gz",
-      "dims": [
-        300,
-        300,
-        300
-      ],
+      "dims": [300, 300, 300],
       "voxels": 27000000,
       "compressedBytes": 9564322,
       "uncompressedBytes": 108001024,
@@ -41,11 +33,7 @@
       "name": "large",
       "accession": "EMD-55357",
       "file": "emd_55357.map.gz",
-      "dims": [
-        512,
-        512,
-        512
-      ],
+      "dims": [512, 512, 512],
       "voxels": 134217728,
       "compressedBytes": 269510589,
       "uncompressedBytes": 536871936,

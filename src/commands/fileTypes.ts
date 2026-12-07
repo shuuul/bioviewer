@@ -64,8 +64,11 @@ export function isSupportedFileName(fileName: string): boolean {
 }
 
 export function buildFileFilters(): Record<string, string[]> {
-  const withGzip = (extensions: string[]) => extensions.flatMap((extension) => [extension, `${extension}.gz`]);
-  const filters: Record<string, string[]> = { "All Supported Files": withGzip(SUPPORTED_EXTENSIONS) };
+  const withGzip = (extensions: string[]) =>
+    extensions.flatMap((extension) => [extension, `${extension}.gz`]);
+  const filters: Record<string, string[]> = {
+    "All Supported Files": withGzip(SUPPORTED_EXTENSIONS),
+  };
   for (const kind of FILE_KINDS) {
     filters[kind.group] = withGzip(Object.keys(kind.formats));
   }

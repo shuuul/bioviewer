@@ -2,17 +2,17 @@
 // One source, bundled per project: against the pinned 0.1.5 install (bench/v015) and
 // against the root 0.1.9 install (bench/out/after). All timings use performance.now()
 // in the page, so they include Mol*'s real state/build/render work.
-import { MolStudio } from '@molstudio/core';
-import { PluginStateObject as SO } from 'molstar/lib/mol-plugin-state/objects';
-import { Volume } from 'molstar/lib/mol-model/volume';
+import { MolStudio } from "@molstudio/core";
+import { PluginStateObject as SO } from "molstar/lib/mol-plugin-state/objects";
+import { Volume } from "molstar/lib/mol-model/volume";
 
 type EngineMode =
-  | 'none'
-  | 'blob-worker'
-  | 'worker-url'
-  | 'main-thread'
-  | 'worker-js-fallback'
-  | 'main-js-fallback';
+  | "none"
+  | "blob-worker"
+  | "worker-url"
+  | "main-thread"
+  | "worker-js-fallback"
+  | "main-js-fallback";
 
 interface InitConfig {
   engineMode: EngineMode;
@@ -33,7 +33,9 @@ interface MapEntry {
 }
 
 const raf = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-const frames = async (n: number) => { for (let i = 0; i < n; i++) await raf(); };
+const frames = async (n: number) => {
+  for (let i = 0; i < n; i++) await raf();
+};
 const now = () => performance.now();
 const round = (ms: number) => Math.round(ms * 10) / 10;
 const serializeError = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -49,7 +51,18 @@ const state: {
   workerSourceBytes: number | null;
   trace: boolean;
   marks: { name: string; detail: string | null; ms: number; heap: number | null }[];
-} = { studio: null, inst: null, maps: new Map(), volumeId: null, timeoutMs: 600_000, initMs: 0, gl: null, workerSourceBytes: null, trace: false, marks: [] };
+} = {
+  studio: null,
+  inst: null,
+  maps: new Map(),
+  volumeId: null,
+  timeoutMs: 600_000,
+  initMs: 0,
+  gl: null,
+  workerSourceBytes: null,
+  trace: false,
+  marks: [],
+};
 
 function installInstrumentation() {
   const inst = {
@@ -71,11 +84,19 @@ function installInstrumentation() {
       const url = String(args[0]);
       const opts = args[1] as WorkerOptions | undefined;
       const worker = Reflect.construct(target, args, newTarget);
-      const rec: any = { url, type: opts?.type ?? 'classic', out: [] as any[], in: [] as any[], errors: [] as any[] };
+      const rec: any = {
+        url,
+        type: opts?.type ?? "classic",
+        out: [] as any[],
+        in: [] as any[],
+        errors: [] as any[],
+      };
       inst.workers.push(rec);
-      worker.addEventListener('error', (event: any) => rec.errors.push({ kind: 'error', message: String(event?.message ?? event?.type) }));
-      worker.addEventListener('messageerror', () => rec.errors.push({ kind: 'messageerror' }));
-      worker.addEventListener('message', (event: MessageEvent) => {
+      worker.addEventListener("error", (event: any) =>
+        rec.errors.push({ kind: "error", message: String(event?.message ?? event?.type) }),
+      );
+      worker.addEventListener("messageerror", () => rec.errors.push({ kind: "messageerror" }));
+      worker.addEventListener("message", (event: MessageEvent) => {
         const data: any = event.data;
         rec.in.push({ kind: data?.kind ?? null, ok: data?.ok ?? null, ms: now() });
       });
@@ -93,20 +114,22 @@ function installInstrumentation() {
   (WebAssembly as any).instantiate = (source: any, imports?: any) => {
     inst.wasmInstantiateCalls++;
     const promise = origInstantiate(source, imports);
-    promise.catch(() => { inst.wasmInstantiateFailures++; });
+    promise.catch(() => {
+      inst.wasmInstantiateFailures++;
+    });
     return promise;
   };
 
   // GPU texture-tier evidence: Mol*'s texture-mesh path allocates one big packed 2D texture.
   const patchProto = (proto: any) => {
     if (!proto) return;
-    for (const name of ['texImage2D', 'texStorage2D']) {
+    for (const name of ["texImage2D", "texStorage2D"]) {
       const orig = proto[name];
-      if (typeof orig !== 'function' || orig.__benchPatched) continue;
+      if (typeof orig !== "function" || orig.__benchPatched) continue;
       const patched = function (this: any, ...args: any[]) {
         const width = Number(args[3]);
         const height = Number(args[4]);
-        if (name === 'texImage2D') inst.textures.texImage2D++;
+        if (name === "texImage2D") inst.textures.texImage2D++;
         else inst.textures.texStorage2D++;
         if (width >= 1024 && height >= 1024) inst.textures.big.push({ width, height });
         return orig.apply(this, args);
@@ -119,8 +142,12 @@ function installInstrumentation() {
   patchProto((window as any).WebGLRenderingContext?.prototype);
 
   // The GPU isosurface extraction is the only Mol* path that reads pixels back.
-  for (const proto of [(window as any).WebGL2RenderingContext?.prototype, (window as any).WebGLRenderingContext?.prototype]) {
-    if (!proto || typeof proto.readPixels !== 'function' || proto.readPixels.__benchPatched) continue;
+  for (const proto of [
+    (window as any).WebGL2RenderingContext?.prototype,
+    (window as any).WebGLRenderingContext?.prototype,
+  ]) {
+    if (!proto || typeof proto.readPixels !== "function" || proto.readPixels.__benchPatched)
+      continue;
     const orig = proto.readPixels;
     const patched = function (this: any, ...args: any[]) {
       inst.readbacks.calls++;
@@ -136,16 +163,22 @@ function readGlInfo() {
   const webgl = state.studio?.plugin?.canvas3d?.webgl;
   const gl = webgl?.gl;
   if (!gl) return { available: false };
-  const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
-  const param = (name: string) => { try { return gl.getParameter(gl[name]); } catch { return null; } };
+  const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
+  const param = (name: string) => {
+    try {
+      return gl.getParameter(gl[name]);
+    } catch {
+      return null;
+    }
+  };
   const extensions = webgl.extensions ?? {};
   return {
     available: true,
     isWebGL2: !!webgl.isWebGL2,
-    vendor: debugInfo ? gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) : param('VENDOR'),
-    renderer: debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : param('RENDERER'),
-    version: param('VERSION'),
-    maxTextureSize: param('MAX_TEXTURE_SIZE'),
+    vendor: debugInfo ? gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) : param("VENDOR"),
+    renderer: debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : param("RENDERER"),
+    version: param("VERSION"),
+    maxTextureSize: param("MAX_TEXTURE_SIZE"),
     colorBufferFloat: !!extensions.colorBufferFloat,
     textureFloat: !!extensions.textureFloat,
     drawBuffers: !!extensions.drawBuffers,
@@ -156,7 +189,12 @@ function readGlInfo() {
 // with the worker message timestamps recorded by installInstrumentation().
 function mark(name: string, detail?: string | null) {
   if (!state.trace) return;
-  state.marks.push({ name, detail: detail ?? null, ms: round(now()), heap: memoryInfo()?.usedJSHeap ?? null });
+  state.marks.push({
+    name,
+    detail: detail ?? null,
+    ms: round(now()),
+    heap: memoryInfo()?.usedJSHeap ?? null,
+  });
 }
 
 async function initStudio(config: InitConfig) {
@@ -168,69 +206,72 @@ async function initStudio(config: InitConfig) {
   // resolve a relative URL at all (new URL('/x', 'blob:...') throws), so resolve here.
   const wasmUrl = config.wasmUrl ? new URL(config.wasmUrl, document.baseURI).href : undefined;
   const workerUrl = config.workerUrl ? new URL(config.workerUrl, document.baseURI).href : undefined;
-  const root = document.getElementById('root')!;
-  root.innerHTML = '';
-  const el = document.createElement('div');
-  el.style.width = '900px';
-  el.style.height = '640px';
+  const root = document.getElementById("root")!;
+  root.innerHTML = "";
+  const el = document.createElement("div");
+  el.style.width = "900px";
+  el.style.height = "640px";
   root.appendChild(el);
 
   // The VS Code webview serves assets cross-origin (asWebviewUri), so it must build
   // the engine worker from the bundled worker source as a blob: module worker.
   let blobWorkerUrl: string | null = null;
-  if (config.engineMode === 'blob-worker' || config.engineMode === 'worker-js-fallback') {
+  if (config.engineMode === "blob-worker" || config.engineMode === "worker-js-fallback") {
     const response = await fetch(workerUrl ?? "");
-    if (!response.ok) throw new Error('worker source fetch failed: ' + response.status);
+    if (!response.ok) throw new Error("worker source fetch failed: " + response.status);
     const source = await response.text();
     state.workerSourceBytes = source.length;
-    blobWorkerUrl = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+    blobWorkerUrl = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
   }
 
   const options: any = {};
   switch (config.engineMode) {
-    case 'blob-worker':
+    case "blob-worker":
       options.surfaceEngine = {
         wasmUrl,
         makeWorker: () => {
           state.inst.makeWorkerCalls++;
-          return new Worker(blobWorkerUrl ?? "", { type: 'module' });
+          return new Worker(blobWorkerUrl ?? "", { type: "module" });
         },
       };
       break;
-    case 'worker-url':
+    case "worker-url":
       options.surfaceEngine = { wasmUrl, workerUrl };
       break;
-    case 'main-thread':
+    case "main-thread":
       options.surfaceEngine = { wasmUrl, preferMainThread: true };
       break;
-    case 'worker-js-fallback':
+    case "worker-js-fallback":
       options.surfaceEngine = {
-        wasmUrl: 'bogus://missing-engine.wasm',
+        wasmUrl: "bogus://missing-engine.wasm",
         makeWorker: () => {
           state.inst.makeWorkerCalls++;
-          return new Worker(blobWorkerUrl ?? "", { type: 'module' });
+          return new Worker(blobWorkerUrl ?? "", { type: "module" });
         },
       };
       break;
-    case 'main-js-fallback':
-      options.surfaceEngine = { wasmUrl: 'bogus://missing-engine.wasm', preferMainThread: true };
+    case "main-js-fallback":
+      options.surfaceEngine = { wasmUrl: "bogus://missing-engine.wasm", preferMainThread: true };
       break;
-    case 'none':
+    case "none":
       break;
     default:
-      throw new Error('unknown engine mode: ' + config.engineMode);
+      throw new Error("unknown engine mode: " + config.engineMode);
   }
 
   const t0 = now();
-  state.studio = await (options.surfaceEngine ? MolStudio.create(el, options) : MolStudio.create(el));
+  state.studio = await (options.surfaceEngine
+    ? MolStudio.create(el, options)
+    : MolStudio.create(el));
   state.initMs = now() - t0;
   if (state.trace) {
     // Mol* state-build timeline: which cells loadVolume creates (parse, the
     // downsample decorator, the representation) and in which order.
     const events = state.studio.plugin?.state?.data?.events;
-    const name = (cell: any) => cell?.transform?.transformer?.definition?.name ?? cell?.transform?.ref ?? null;
-    events?.cell?.created?.subscribe((event: any) => mark('cell:created', name(event?.cell)));
-    events?.cell?.removed?.subscribe((event: any) => mark('cell:removed', name(event?.cell)));
+    const name = (cell: any) =>
+      cell?.transform?.transformer?.definition?.name ?? cell?.transform?.ref ?? null;
+    events?.cell?.created?.subscribe((event: any) => mark("cell:created", name(event?.cell)));
+    events?.cell?.removed?.subscribe((event: any) => mark("cell:removed", name(event?.cell)));
   }
   await frames(2);
   state.gl = readGlInfo();
@@ -240,22 +281,38 @@ async function initStudio(config: InitConfig) {
 async function prepareMap(url: string, label: string) {
   const t0 = now();
   const response = await fetch(url);
-  if (!response.ok) throw new Error('map fetch failed: ' + response.status);
+  if (!response.ok) throw new Error("map fetch failed: " + response.status);
   const compressed = await response.arrayBuffer();
   const fetchMs = now() - t0;
   const t1 = now();
   let bytes: Uint8Array;
-  if (url.endsWith('.gz')) {
-    const stream = new Response(compressed).body!.pipeThrough(new DecompressionStream('gzip'));
+  if (url.endsWith(".gz")) {
+    const stream = new Response(compressed).body!.pipeThrough(new DecompressionStream("gzip"));
     bytes = new Uint8Array(await new Response(stream).arrayBuffer());
   } else {
     bytes = new Uint8Array(compressed);
   }
   const decompressMs = now() - t1;
   const header = new DataView(bytes.buffer, bytes.byteOffset, 12);
-  const dims: [number, number, number] = [header.getInt32(0, true), header.getInt32(4, true), header.getInt32(8, true)];
-  state.maps.set(label, { bytes, dims, byteLength: bytes.byteLength, fetchMs: round(fetchMs), decompressMs: round(decompressMs) });
-  return { label, dims, byteLength: bytes.byteLength, fetchMs: round(fetchMs), decompressMs: round(decompressMs) };
+  const dims: [number, number, number] = [
+    header.getInt32(0, true),
+    header.getInt32(4, true),
+    header.getInt32(8, true),
+  ];
+  state.maps.set(label, {
+    bytes,
+    dims,
+    byteLength: bytes.byteLength,
+    fetchMs: round(fetchMs),
+    decompressMs: round(decompressMs),
+  });
+  return {
+    label,
+    dims,
+    byteLength: bytes.byteLength,
+    fetchMs: round(fetchMs),
+    decompressMs: round(decompressMs),
+  };
 }
 
 function volumeRefs(): any[] {
@@ -264,7 +321,7 @@ function volumeRefs(): any[] {
 
 function findVolumeRef(id: string) {
   const ref = volumeRefs().find((candidate: any) => candidate.cell.transform.ref === id);
-  if (!ref) throw new Error('volume ref not found: ' + id);
+  if (!ref) throw new Error("volume ref not found: " + id);
   return ref;
 }
 
@@ -286,7 +343,10 @@ function effectiveCell(cell: any) {
 // mol-repr/volume/util.js, so the reported GPU-path eligibility matches Mol*'s own
 // suitableForGpu check instead of an approximation.
 function textureLayout(dims: number[]) {
-  const powerOfTwoSize = Math.pow(2, Math.ceil(Math.log(Math.sqrt(dims[0] * dims[1] * dims[2])) / Math.log(2)));
+  const powerOfTwoSize = Math.pow(
+    2,
+    Math.ceil(Math.log(Math.sqrt(dims[0] * dims[1] * dims[2])) / Math.log(2)),
+  );
   let width = dims[0] + 1;
   let height = dims[1] + 1;
   if (powerOfTwoSize < width * dims[2]) {
@@ -297,7 +357,11 @@ function textureLayout(dims: number[]) {
   } else {
     width *= dims[2];
   }
-  return { powerOfTwoSize: height < powerOfTwoSize ? powerOfTwoSize : powerOfTwoSize * 2, width, height };
+  return {
+    powerOfTwoSize: height < powerOfTwoSize ? powerOfTwoSize : powerOfTwoSize * 2,
+    width,
+    height,
+  };
 }
 
 function volumeInfo(id: string) {
@@ -311,14 +375,16 @@ function volumeInfo(id: string) {
   const webgl = state.studio.plugin.canvas3d?.webgl;
   const maxTextureSize = webgl?.gl ? webgl.gl.getParameter(webgl.gl.MAX_TEXTURE_SIZE) : null;
   const layout = effectiveDims ? textureLayout(effectiveDims) : null;
-  const gpuEligible = !!(webgl && effective && layout && maxTextureSize)
-    && effective.grid.cells.data.length >= 1000
-    && layout.powerOfTwoSize <= maxTextureSize / 2;
+  const gpuEligible =
+    !!(webgl && effective && layout && maxTextureSize) &&
+    effective.grid.cells.data.length >= 1000 &&
+    layout.powerOfTwoSize <= maxTextureSize / 2;
   // Mol*'s GPU isosurface path defines a packed texture and records it as a custom
   // property on the volume it extracted from; the CPU path never does.
   const propertyDataKeys = Object.keys(effective?._propertyData ?? {});
-  const gpuTextureVolume = propertyDataKeys.includes('volume-isosurface-texture');
-  const snapshot = state.studio.getSnapshot().objects.find((object: any) => object.id === id) ?? null;
+  const gpuTextureVolume = propertyDataKeys.includes("volume-isosurface-texture");
+  const snapshot =
+    state.studio.getSnapshot().objects.find((object: any) => object.id === id) ?? null;
   const reps = ref.representations.map((rep: any) => {
     const obj = rep.cell.obj?.data;
     const params = rep.cell.transform.params?.type?.params;
@@ -343,14 +409,15 @@ function volumeInfo(id: string) {
   let engine: any = null;
   try {
     const sessions = state.studio.sessions;
-    const session = sessions?.sessionForKey?.(rootCell.transform.ref) ?? sessions?.sessionForKey?.(id);
+    const session =
+      sessions?.sessionForKey?.(rootCell.transform.ref) ?? sessions?.sessionForKey?.(id);
     if (session) {
       // 0.1.9 keeps a lazy SessionRecord that only builds an engine on the first
       // CPU-path visual, so a resolved engine is not implied by a session existing.
       const resolved = session.resolvedEngine ?? session.engine ?? null;
       engine = {
         class: resolved?.constructor?.name ?? null,
-        state: resolved ? 'started' : session.started ? 'starting' : 'not started',
+        state: resolved ? "started" : session.started ? "starting" : "not started",
         cellRef: session.cellRef ?? null,
         wrapped: session.wrappedSourceDims ?? null,
       };
@@ -360,19 +427,27 @@ function volumeInfo(id: string) {
   }
   return {
     id,
-    snapshot: snapshot ? { style: snapshot.style, isoLevel: snapshot.isoLevel, gridFactor: snapshot.gridFactor ?? null, stats: snapshot.stats } : null,
+    snapshot: snapshot
+      ? {
+          style: snapshot.style,
+          isoLevel: snapshot.isoLevel,
+          gridFactor: snapshot.gridFactor ?? null,
+          stats: snapshot.stats,
+        }
+      : null,
     sourceDims,
     effectiveDims,
     // Whether the parsed grid wraps: Mol*'s GPU path ignores this; 0.1.9 matches
     // that gate. Wrap-expand stays on the CPU/wasm path.
     sourcePeriodic: source ? Volume.isPeriodic(source) : null,
     effectivePeriodic: effective ? Volume.isPeriodic(effective) : null,
-    downsampleFactor: sourceDims && effectiveDims ? Math.round(sourceDims[0] / effectiveDims[0]) : null,
+    downsampleFactor:
+      sourceDims && effectiveDims ? Math.round(sourceDims[0] / effectiveDims[0]) : null,
     engine,
     gpu: {
       maxTextureSize,
       powerOfTwoSize: layout?.powerOfTwoSize ?? null,
-      packedTexture: layout ? layout.width + 'x' + layout.height : null,
+      packedTexture: layout ? layout.width + "x" + layout.height : null,
       gpuEligible,
       gpuTextureDefined: gpuTextureVolume,
       volumePropertyDataKeys: propertyDataKeys,
@@ -388,8 +463,8 @@ function volumeInfo(id: string) {
 // Time between the page posting the engine 'init' message and the worker answering
 // 'ready' — i.e. the eager engine cost a volume load pays before any iso change.
 function engineReadyMs(worker: any) {
-  const init = worker.out.find((message: any) => message.kind === 'init');
-  const ready = worker.in.find((message: any) => message.kind === 'ready');
+  const init = worker.out.find((message: any) => message.kind === "init");
+  const ready = worker.in.find((message: any) => message.kind === "ready");
   if (!init || !ready) return null;
   return Math.round((ready.ms - init.ms) * 10) / 10;
 }
@@ -397,17 +472,20 @@ function engineReadyMs(worker: any) {
 function instSummary() {
   const countKinds = (messages: any[]) => {
     const counts: Record<string, number> = {};
-    for (const message of messages) counts[String(message.kind)] = (counts[String(message.kind)] ?? 0) + 1;
+    for (const message of messages)
+      counts[String(message.kind)] = (counts[String(message.kind)] ?? 0) + 1;
     return counts;
   };
   return {
     workersCreated: state.inst.workers.length,
     workers: state.inst.workers.map((worker: any) => ({
-      url: worker.url.startsWith('blob:') ? 'blob:' : worker.url,
+      url: worker.url.startsWith("blob:") ? "blob:" : worker.url,
       type: worker.type,
       outKinds: countKinds(worker.out),
       inKinds: countKinds(worker.in),
-      ready: worker.in.filter((message: any) => message.kind === 'ready').map((message: any) => message.ok),
+      ready: worker.in
+        .filter((message: any) => message.kind === "ready")
+        .map((message: any) => message.ok),
       // Engine cost paid inside loadVolume: postMessage(init) -> ready reply, which
       // covers wasm instantiation, the grid copy into the worker and setGrid.
       readyAfterInitMs: engineReadyMs(worker),
@@ -436,41 +514,47 @@ function memoryInfo() {
 
 function repSignature(ref: any) {
   return ref.representations
-    .map((rep: any) => rep.cell.transform.ref + ':' + (rep.cell.obj?.data?.repr?.geometryVersion ?? -1))
-    .join('|');
+    .map(
+      (rep: any) =>
+        rep.cell.transform.ref + ":" + (rep.cell.obj?.data?.repr?.geometryVersion ?? -1),
+    )
+    .join("|");
 }
 
 async function waitForSurface(id: string, previousSignature: string | null) {
   const deadline = now() + state.timeoutMs;
   for (;;) {
     const ref = findVolumeRef(id);
-    const complete = ref.representations.length > 0
-      && ref.representations.every((rep: any) => (rep.cell.obj?.data?.repr?.geometryVersion ?? -1) >= 0);
+    const complete =
+      ref.representations.length > 0 &&
+      ref.representations.every(
+        (rep: any) => (rep.cell.obj?.data?.repr?.geometryVersion ?? -1) >= 0,
+      );
     if (complete && (previousSignature === null || repSignature(ref) !== previousSignature)) return;
-    if (now() > deadline) throw new Error('surface not ready before timeout');
+    if (now() > deadline) throw new Error("surface not ready before timeout");
     await raf();
   }
 }
 
 async function loadVolume(label: string) {
   const entry = state.maps.get(label);
-  if (!entry) throw new Error('map not prepared: ' + label);
+  if (!entry) throw new Error("map not prepared: " + label);
   const before = new Set(volumeRefs().map((ref: any) => ref.cell.transform.ref));
   if (state.trace) state.marks.length = 0;
-  mark('load:start');
+  mark("load:start");
   const t0 = now();
-  await state.studio.loadVolume({ data: entry.bytes, label, format: 'ccp4' });
+  await state.studio.loadVolume({ data: entry.bytes, label, format: "ccp4" });
   const opMs = now() - t0;
-  mark('load:resolved');
+  mark("load:resolved");
   const added = volumeRefs().filter((ref: any) => !before.has(ref.cell.transform.ref));
-  if (added.length !== 1) throw new Error('expected one new volume, got ' + added.length);
+  if (added.length !== 1) throw new Error("expected one new volume, got " + added.length);
   const id = added[0].cell.transform.ref;
   state.volumeId = id;
   await waitForSurface(id, null);
-  mark('load:surface-ready');
+  mark("load:surface-ready");
   const readyMs = now() - t0;
   await frames(2);
-  mark('load:first-frame');
+  mark("load:first-frame");
   const firstFrameMs = now() - t0;
   return {
     label,
@@ -485,7 +569,7 @@ async function loadVolume(label: string) {
 
 async function measureIso(level: number) {
   const id = state.volumeId;
-  if (!id) throw new Error('no volume loaded');
+  if (!id) throw new Error("no volume loaded");
   const signature = repSignature(findVolumeRef(id));
   const t0 = now();
   await state.studio.setIsoLevel(id, level);
@@ -494,12 +578,18 @@ async function measureIso(level: number) {
   const readyMs = now() - t0;
   await frames(2);
   const firstFrameMs = now() - t0;
-  return { isoLevel: level, opMs: round(opMs), readyMs: round(readyMs), firstFrameMs: round(firstFrameMs), info: volumeInfo(id) };
+  return {
+    isoLevel: level,
+    opMs: round(opMs),
+    readyMs: round(readyMs),
+    firstFrameMs: round(firstFrameMs),
+    info: volumeInfo(id),
+  };
 }
 
 async function measureStyle(style: string) {
   const id = state.volumeId;
-  if (!id) throw new Error('no volume loaded');
+  if (!id) throw new Error("no volume loaded");
   const signature = repSignature(findVolumeRef(id));
   const t0 = now();
   await state.studio.setVolumeStyle(id, style);
@@ -508,7 +598,13 @@ async function measureStyle(style: string) {
   const readyMs = now() - t0;
   await frames(2);
   const firstFrameMs = now() - t0;
-  return { style, opMs: round(opMs), readyMs: round(readyMs), firstFrameMs: round(firstFrameMs), info: volumeInfo(id) };
+  return {
+    style,
+    opMs: round(opMs),
+    readyMs: round(readyMs),
+    firstFrameMs: round(firstFrameMs),
+    info: volumeInfo(id),
+  };
 }
 
 function disposeStudio() {
@@ -529,5 +625,10 @@ function disposeStudio() {
   disposeStudio,
   volumeInfo: () => volumeInfo(state.volumeId!),
   captureGc: () => (globalThis as any).gc?.(),
-  diagnostics: () => ({ volume: state.volumeId ? volumeInfo(state.volumeId) : null, inst: instSummary(), gl: state.gl, memory: memoryInfo() }),
+  diagnostics: () => ({
+    volume: state.volumeId ? volumeInfo(state.volumeId) : null,
+    inst: instSummary(),
+    gl: state.gl,
+    memory: memoryInfo(),
+  }),
 };

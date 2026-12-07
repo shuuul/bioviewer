@@ -1,12 +1,25 @@
 import type { MarkerSet, MolStudio, StructureFormat, VolumeFormat } from "@molstudio/core";
-import type { FileLoad, LoadMessage, WebviewToExtensionMessage } from "../../shared/webviewProtocol";
+import type {
+  FileLoad,
+  LoadMessage,
+  WebviewToExtensionMessage,
+} from "../../shared/webviewProtocol";
 import { parseCmmMarkerSets } from "./cmmMarkers";
 import { getErrorMessage } from "../../shared/errors";
 
 type Reporter = (message: WebviewToExtensionMessage) => void;
 
 /** The loading surface both viewers provide: MolStudio directly, the classic Mol* viewer via an adapter. */
-export type ViewerBackend = Pick<MolStudio, "plugin" | "loadPdb" | "loadAlphaFoldDb" | "loadEmdb" | "loadStructure" | "loadVolume" | "loadMarkers">;
+export type ViewerBackend = Pick<
+  MolStudio,
+  | "plugin"
+  | "loadPdb"
+  | "loadAlphaFoldDb"
+  | "loadEmdb"
+  | "loadStructure"
+  | "loadVolume"
+  | "loadMarkers"
+>;
 
 /**
  * Runs extension load requests against one viewer one at a time and settles each with a
@@ -61,17 +74,31 @@ export class ViewerController {
     this.disposed = true;
     const error = "the viewer tab was closed";
     if (this.running) {
-      this.reportResult(this.running.requestId, { success: false, error: `Failed to load ${this.running.label}: ${error}` });
+      this.reportResult(this.running.requestId, {
+        success: false,
+        error: `Failed to load ${this.running.label}: ${error}`,
+      });
       this.running = null;
     }
     while (this.queue.length > 0) {
       const message = this.queue.shift()!;
-      this.reportResult(message.requestId, { success: false, error: `Failed to load ${messageLabel(message)}: ${error}` });
+      this.reportResult(message.requestId, {
+        success: false,
+        error: `Failed to load ${messageLabel(message)}: ${error}`,
+      });
     }
   }
 
-  private reportResult(requestId: string, result: { success: true } | { success: false; error: string }): void {
-    this.report({ command: "loadResult", requestId, ...result, ...(this.tabId ? { tabId: this.tabId } : {}) });
+  private reportResult(
+    requestId: string,
+    result: { success: true } | { success: false; error: string },
+  ): void {
+    this.report({
+      command: "loadResult",
+      requestId,
+      ...result,
+      ...(this.tabId ? { tabId: this.tabId } : {}),
+    });
   }
 
   private async processQueue(): Promise<void> {
@@ -129,16 +156,24 @@ export class ViewerController {
         await this.withContext(`PDB ${message.accession}`, () => viewer.loadPdb(message.accession));
         return `Loaded PDB: ${message.accession}`;
       case "loadAlphaFoldDb":
-        await this.withContext(`AlphaFoldDB ${message.accession}`, () => viewer.loadAlphaFoldDb(message.accession));
+        await this.withContext(`AlphaFoldDB ${message.accession}`, () =>
+          viewer.loadAlphaFoldDb(message.accession),
+        );
         return `Loaded AlphaFoldDB: ${message.accession}`;
       case "loadEmdb":
-        await this.withContext(`EMDB ${message.accession}`, () => viewer.loadEmdb(message.accession));
+        await this.withContext(`EMDB ${message.accession}`, () =>
+          viewer.loadEmdb(message.accession),
+        );
         return `Loaded EMDB: ${message.accession}`;
       case "loadStructure": {
         // Every structure format BioViewer opens is text; Mol* would read bytes as BinaryCIF.
         const data = await this.decodeText(message);
         await this.withContext(`structure ${message.label}`, () =>
-          viewer.loadStructure({ data, label: message.label, format: message.format as StructureFormat }),
+          viewer.loadStructure({
+            data,
+            label: message.label,
+            format: message.format as StructureFormat,
+          }),
         );
         return `Loaded structure: ${message.label}`;
       }
@@ -150,7 +185,9 @@ export class ViewerController {
         return `Loaded volume: ${message.label}`;
       }
       case "loadMarkers":
-        return this.withContext(`markers ${message.label}`, () => this.loadMarkers(viewer, message));
+        return this.withContext(`markers ${message.label}`, () =>
+          this.loadMarkers(viewer, message),
+        );
     }
   }
 

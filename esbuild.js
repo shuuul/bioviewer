@@ -25,7 +25,7 @@ function createProblemMatcherPlugin(buildName) {
         });
         console.log(`[watch] ${buildName} build finished`);
       });
-    }
+    },
   };
 }
 
@@ -39,7 +39,7 @@ const copyResourcesPlugin = {
       fs.cpSync(resourcesSrcDir, resourcesDestDir, { recursive: true });
       console.log("Copied resources to dist/resources/");
     });
-  }
+  },
 };
 
 /** The prebuilt Mol* Viewer app that the classic viewer loads as `window.molstar`. */
@@ -55,11 +55,14 @@ const copyMolstarPlugin = {
       fs.rmSync(molstarDestDir, { recursive: true, force: true });
       fs.mkdirSync(molstarDestDir, { recursive: true });
       for (const file of MOLSTAR_RUNTIME_FILES) {
-        fs.copyFileSync(path.join(molstarSrcDir, file), path.join(molstarDestDir, path.basename(file)));
+        fs.copyFileSync(
+          path.join(molstarSrcDir, file),
+          path.join(molstarDestDir, path.basename(file)),
+        );
       }
       console.log("Copied Mol* runtime to dist/molstar/");
     });
-  }
+  },
 };
 
 /** The wasm engines the studio viewer fetches; they are copied to dist/molstudio/. */
@@ -67,14 +70,21 @@ const MOLSTUDIO_WASM_ENGINES = [
   "molstudio-wasm-engine.wasm",
   "molstudio-metrics.wasm",
   "molstudio-vesper.wasm",
-  "molstudio-trajectory.wasm"
+  "molstudio-trajectory.wasm",
 ];
 
 const copyMolstudioWasmPlugin = {
   name: "copy-molstudio-wasm-plugin",
   setup(build) {
     build.onEnd(() => {
-      const sourceDir = path.join(__dirname, "node_modules", "@molstudio", "core", "dist", "assets");
+      const sourceDir = path.join(
+        __dirname,
+        "node_modules",
+        "@molstudio",
+        "core",
+        "dist",
+        "assets",
+      );
       const destDir = path.join(__dirname, "dist", "molstudio");
       fs.mkdirSync(destDir, { recursive: true });
       for (const file of MOLSTUDIO_WASM_ENGINES) {
@@ -82,7 +92,7 @@ const copyMolstudioWasmPlugin = {
       }
       console.log("Copied the MolStudio wasm engines to dist/molstudio/");
     });
-  }
+  },
 };
 
 const WEBVIEW_TEMPLATES = ["bioviewer.html", "classic.html"];
@@ -97,11 +107,14 @@ const copyHtmlPlugin = {
       const destDir = path.join(__dirname, "dist", "webview");
       fs.mkdirSync(destDir, { recursive: true });
       for (const template of WEBVIEW_TEMPLATES) {
-        fs.copyFileSync(path.join(__dirname, "src", "webview", template), path.join(destDir, template));
+        fs.copyFileSync(
+          path.join(__dirname, "src", "webview", template),
+          path.join(destDir, template),
+        );
       }
       console.log("Copied webview templates to dist/webview/");
     });
-  }
+  },
 };
 
 async function main() {
@@ -121,19 +134,59 @@ async function main() {
       copyHtmlPlugin,
       copyMolstarPlugin,
       copyResourcesPlugin,
-      copyMolstudioWasmPlugin
-    ]
+      copyMolstudioWasmPlugin,
+    ],
   });
 
   // The studio viewer starts these workers with `new Worker(url, { type: "module" })`;
   // bundling each keeps it a single file that imports nothing at runtime.
   const studioWorkerContext = await esbuild.context({
     entryPoints: {
-      "molstudio-worker": path.join(__dirname, "node_modules", "@molstudio", "core", "dist", "compute", "worker.js"),
-      "molstudio-metrics-worker": path.join(__dirname, "node_modules", "@molstudio", "core", "dist", "compute", "metrics-worker.js"),
-      "molstudio-vesper-worker": path.join(__dirname, "node_modules", "@molstudio", "core", "dist", "compute", "vesper-worker.js"),
-      "molstudio-vesper-cpu-worker": path.join(__dirname, "node_modules", "@molstudio", "core", "dist", "compute", "vesper-cpu-worker.js"),
-      "molstudio-trajectory-worker": path.join(__dirname, "node_modules", "@molstudio", "core", "dist", "compute", "trajectory-worker.js")
+      "molstudio-worker": path.join(
+        __dirname,
+        "node_modules",
+        "@molstudio",
+        "core",
+        "dist",
+        "compute",
+        "worker.js",
+      ),
+      "molstudio-metrics-worker": path.join(
+        __dirname,
+        "node_modules",
+        "@molstudio",
+        "core",
+        "dist",
+        "compute",
+        "metrics-worker.js",
+      ),
+      "molstudio-vesper-worker": path.join(
+        __dirname,
+        "node_modules",
+        "@molstudio",
+        "core",
+        "dist",
+        "compute",
+        "vesper-worker.js",
+      ),
+      "molstudio-vesper-cpu-worker": path.join(
+        __dirname,
+        "node_modules",
+        "@molstudio",
+        "core",
+        "dist",
+        "compute",
+        "vesper-cpu-worker.js",
+      ),
+      "molstudio-trajectory-worker": path.join(
+        __dirname,
+        "node_modules",
+        "@molstudio",
+        "core",
+        "dist",
+        "compute",
+        "trajectory-worker.js",
+      ),
     },
     bundle: true,
     format: "esm",
@@ -144,12 +197,16 @@ async function main() {
     target: ["es2022"],
     outdir: "dist/webview",
     logLevel: "silent",
-    plugins: [createProblemMatcherPlugin("studio workers")]
+    plugins: [createProblemMatcherPlugin("studio workers")],
   });
 
   const webviewContext = await esbuild.context({
     // The harness is a test-only entry: the vscode-test suite drives a real MolStudio through it.
-    entryPoints: { app: "src/webview/main.tsx", classic: "src/webview/classic.ts", harness: "src/webview/harness.ts" },
+    entryPoints: {
+      app: "src/webview/main.tsx",
+      classic: "src/webview/classic.ts",
+      harness: "src/webview/harness.ts",
+    },
     bundle: true,
     format: "iife",
     minify: production,
@@ -160,17 +217,29 @@ async function main() {
     logLevel: "silent",
     plugins: [createProblemMatcherPlugin("webview")],
     define: {
-      "process.env.NODE_ENV": production ? '"production"' : '"development"'
-    }
+      "process.env.NODE_ENV": production ? '"production"' : '"development"',
+    },
   });
 
   if (watch) {
-    await Promise.all([extensionContext.watch(), studioWorkerContext.watch(), webviewContext.watch()]);
+    await Promise.all([
+      extensionContext.watch(),
+      studioWorkerContext.watch(),
+      webviewContext.watch(),
+    ]);
     return;
   }
 
-  await Promise.all([extensionContext.rebuild(), studioWorkerContext.rebuild(), webviewContext.rebuild()]);
-  await Promise.all([extensionContext.dispose(), studioWorkerContext.dispose(), webviewContext.dispose()]);
+  await Promise.all([
+    extensionContext.rebuild(),
+    studioWorkerContext.rebuild(),
+    webviewContext.rebuild(),
+  ]);
+  await Promise.all([
+    extensionContext.dispose(),
+    studioWorkerContext.dispose(),
+    webviewContext.dispose(),
+  ]);
 }
 
 main().catch((error) => {

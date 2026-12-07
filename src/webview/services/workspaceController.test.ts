@@ -12,7 +12,11 @@ function stubStudio(objects: unknown[] = []): MolStudio {
 }
 
 function makeWorkspace() {
-  const added: Array<{ spec?: Omit<WorkspaceTabSpec, "id">; resolve: (studio: MolStudio) => void; reject: (error: Error) => void }> = [];
+  const added: Array<{
+    spec?: Omit<WorkspaceTabSpec, "id">;
+    resolve: (studio: MolStudio) => void;
+    reject: (error: Error) => void;
+  }> = [];
   let seq = 1;
   const handle: StudioWorkspaceHandle = {
     addTab(spec) {
@@ -101,7 +105,11 @@ describe("WorkspaceController", () => {
     expect(handle.closeTab).toHaveBeenCalledWith("tab-1");
     added[0].resolve(makeBackend() as unknown as MolStudio);
     await vi.waitFor(() => expect(results(messages)).toHaveLength(2));
-    expect(results(messages).every((m) => m.command === "loadResult" && "tabId" in m && m.tabId === "tab-new-1")).toBe(true);
+    expect(
+      results(messages).every(
+        (m) => m.command === "loadResult" && "tabId" in m && m.tabId === "tab-new-1",
+      ),
+    ).toBe(true);
   });
 
   it("an add into the initial tab preserves it, so the first open batch leaves it alone", async () => {
@@ -137,7 +145,10 @@ describe("WorkspaceController", () => {
   it("switches the current target when the workspace activates another tab", async () => {
     const { controller, messages, added } = mountController([{}]);
     // Simulate a second tab the workspace opened and registered.
-    controller.handleTabReady({ id: "tab-new-1", title: "other" }, makeBackend() as unknown as MolStudio);
+    controller.handleTabReady(
+      { id: "tab-new-1", title: "other" },
+      makeBackend() as unknown as MolStudio,
+    );
     controller.handleActiveTab({ id: "tab-1", title: "Tab 1" });
     controller.enqueue(load({ mode: "current" }));
     await vi.waitFor(() => expect(results(messages)).toHaveLength(1));
@@ -241,7 +252,11 @@ describe("WorkspaceController tab closing", () => {
     const messages: WebviewToExtensionMessage[] = [];
     const controller = new WorkspaceController((message) => messages.push(message));
     const { handle, added } = makeWorkspace();
-    controller.mount(handle, { id: "tab-1", title: "Tab 1" }, makeBackend(undefined, [{}]) as unknown as MolStudio);
+    controller.mount(
+      handle,
+      { id: "tab-1", title: "Tab 1" },
+      makeBackend(undefined, [{}]) as unknown as MolStudio,
+    );
     controller.enqueue(load({ mode: "new", batchId: "b1", tabTitle: "x.cif" }));
     await vi.waitFor(() => expect(added).toHaveLength(1));
     added[0].resolve(makeBackend() as unknown as MolStudio);
@@ -274,7 +289,11 @@ describe("WorkspaceController tab closing", () => {
     const messages: WebviewToExtensionMessage[] = [];
     const controller = new WorkspaceController((message) => messages.push(message));
     const { handle, added } = makeWorkspace();
-    controller.mount(handle, { id: "tab-1", title: "Tab 1" }, makeBackend(undefined, [{}]) as unknown as MolStudio);
+    controller.mount(
+      handle,
+      { id: "tab-1", title: "Tab 1" },
+      makeBackend(undefined, [{}]) as unknown as MolStudio,
+    );
     controller.enqueue(load({ mode: "new", batchId: "b1", tabTitle: "x.cif" }));
     await vi.waitFor(() => expect(added).toHaveLength(1));
     added[0].resolve(makeBackend() as unknown as MolStudio);
@@ -290,16 +309,30 @@ describe("WorkspaceController batch pinning and close disposal", () => {
     const messages: WebviewToExtensionMessage[] = [];
     const controller = new WorkspaceController((message) => messages.push(message));
     const { handle } = makeWorkspace();
-    controller.mount(handle, { id: "tab-1", title: "Tab 1" }, makeBackend(undefined, [{}]) as unknown as MolStudio);
-    controller.handleTabReady({ id: "tab-2", title: "Tab 2" }, makeBackend(undefined, [{}]) as unknown as MolStudio);
+    controller.mount(
+      handle,
+      { id: "tab-1", title: "Tab 1" },
+      makeBackend(undefined, [{}]) as unknown as MolStudio,
+    );
+    controller.handleTabReady(
+      { id: "tab-2", title: "Tab 2" },
+      makeBackend(undefined, [{}]) as unknown as MolStudio,
+    );
 
     // Slow first load in tab-1; the user focuses tab-2 while it runs. Only the first call
     // hangs — later files in the batch load normally once the first one finishes.
     let releaseFirst!: () => void;
     let firstCall = true;
-    const firstBackend = makeBackend(() => firstCall
-      ? new Promise<void>((res) => { firstCall = false; releaseFirst = res; })
-      : Promise.resolve(), [{}]);
+    const firstBackend = makeBackend(
+      () =>
+        firstCall
+          ? new Promise<void>((res) => {
+              firstCall = false;
+              releaseFirst = res;
+            })
+          : Promise.resolve(),
+      [{}],
+    );
     (controller as unknown as { studios: Map<string, unknown> }).studios.set("tab-1", firstBackend);
 
     controller.enqueue(load({ mode: "current", batchId: "add-1" }, "one.cif"));
@@ -317,7 +350,11 @@ describe("WorkspaceController batch pinning and close disposal", () => {
     const messages: WebviewToExtensionMessage[] = [];
     const controller = new WorkspaceController((message) => messages.push(message));
     const { handle, added } = makeWorkspace();
-    controller.mount(handle, { id: "tab-1", title: "Tab 1" }, makeBackend(undefined, [{}]) as unknown as MolStudio);
+    controller.mount(
+      handle,
+      { id: "tab-1", title: "Tab 1" },
+      makeBackend(undefined, [{}]) as unknown as MolStudio,
+    );
     controller.enqueue(load({ mode: "new", batchId: "b1", tabTitle: "x.cif" }));
     await vi.waitFor(() => expect(added).toHaveLength(1));
     // The user focuses the new tab before its viewer has mounted, then adds a file.
@@ -334,11 +371,21 @@ describe("WorkspaceController batch pinning and close disposal", () => {
     const messages: WebviewToExtensionMessage[] = [];
     const controller = new WorkspaceController((message) => messages.push(message));
     const { handle } = makeWorkspace();
-    controller.mount(handle, { id: "tab-1", title: "Tab 1" }, makeBackend(undefined, [{}]) as unknown as MolStudio);
+    controller.mount(
+      handle,
+      { id: "tab-1", title: "Tab 1" },
+      makeBackend(undefined, [{}]) as unknown as MolStudio,
+    );
     // Both tabs exist; the user is looking at tab-2 when tab-bg's viewer reports ready.
-    controller.handleTabReady({ id: "tab-2", title: "Tab 2" }, makeBackend(undefined, [{}]) as unknown as MolStudio);
+    controller.handleTabReady(
+      { id: "tab-2", title: "Tab 2" },
+      makeBackend(undefined, [{}]) as unknown as MolStudio,
+    );
     controller.handleActiveTab({ id: "tab-2", title: "Tab 2" });
-    controller.handleTabReady({ id: "tab-bg", title: "Bg" }, makeBackend(undefined, [{}]) as unknown as MolStudio);
+    controller.handleTabReady(
+      { id: "tab-bg", title: "Bg" },
+      makeBackend(undefined, [{}]) as unknown as MolStudio,
+    );
     controller.enqueue(load({ mode: "current" }));
     await vi.waitFor(() => expect(results(messages)).toHaveLength(1));
     expect(results(messages)[0]).toMatchObject({ success: true, tabId: "tab-2" });
@@ -348,18 +395,28 @@ describe("WorkspaceController batch pinning and close disposal", () => {
     const messages: WebviewToExtensionMessage[] = [];
     const controller = new WorkspaceController((message) => messages.push(message));
     const { handle, added } = makeWorkspace();
-    controller.mount(handle, { id: "tab-1", title: "Tab 1" }, makeBackend(undefined, [{}]) as unknown as MolStudio);
+    controller.mount(
+      handle,
+      { id: "tab-1", title: "Tab 1" },
+      makeBackend(undefined, [{}]) as unknown as MolStudio,
+    );
     controller.enqueue(load({ mode: "new", batchId: "b1", tabTitle: "x.cif" }));
     await vi.waitFor(() => expect(added).toHaveLength(1));
     // A backend whose load never settles, like a stalled network fetch.
     const stalled = makeBackend(() => new Promise<void>(() => {})) as unknown as MolStudio;
     added[0].resolve(stalled);
-    await vi.waitFor(() => expect((stalled as unknown as ReturnType<typeof makeBackend>).loadStructure).toHaveBeenCalledOnce());
+    await vi.waitFor(() =>
+      expect(
+        (stalled as unknown as ReturnType<typeof makeBackend>).loadStructure,
+      ).toHaveBeenCalledOnce(),
+    );
     controller.enqueue(load({ mode: "new", batchId: "b1", tabTitle: "x.cif" }, "late.cif"));
     // Close the tab mid-load: both the running and the queued request fail at once.
     controller.handleTabClosed({ id: "tab-new-1", title: "x.cif" });
     await vi.waitFor(() => expect(results(messages)).toHaveLength(2));
-    expect(results(messages).every((m) => m.command === "loadResult" && m.success === false)).toBe(true);
+    expect(results(messages).every((m) => m.command === "loadResult" && m.success === false)).toBe(
+      true,
+    );
     expect((results(messages)[0] as { error: string }).error).toContain("closed");
   });
 });

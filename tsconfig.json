@@ -1,25 +1,19 @@
 {
-	"compilerOptions": {
-		"module": "Node16",
-		"moduleResolution": "Node16",
-		"types": [
-			"node",
-			"mocha"
-		],
-		"target": "ES2022",
-		"lib": [
-			"ES2022",
-			"DOM"
-		],
-		"jsx": "react-jsx",
-		"sourceMap": true,
-		"rootDir": "src",
-		"strict": true,
-		"skipLibCheck": true,
-		"forceConsistentCasingInFileNames": true,
-		/* Additional Checks */
-		"noFallthroughCasesInSwitch": true
-	},
-	// The bundled webview is checked by src/webview/tsconfig.json; bench/ is a separate package.
-	"exclude": ["src/webview", "bench", "vitest.config.mts"]
+  "compilerOptions": {
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "types": ["node", "mocha"],
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "jsx": "react-jsx",
+    "sourceMap": true,
+    "rootDir": "src",
+    "strict": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    /* Additional Checks */
+    "noFallthroughCasesInSwitch": true
+  },
+  // The bundled webview is checked by src/webview/tsconfig.json; bench/ is a separate package.
+  "exclude": ["src/webview", "bench", "vitest.config.mts"]
 }

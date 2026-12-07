@@ -1,8 +1,8 @@
 {
   "name": "bioviewer-bench",
   "private": true,
-  "type": "module",
   "description": "Headless viewer benchmark harness for @molstudio/core volume surface rendering",
+  "type": "module",
   "scripts": {
     "baseline": "node run.mjs --project baseline",
     "after": "node run.mjs --project after",

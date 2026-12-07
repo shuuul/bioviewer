@@ -8,7 +8,11 @@ import { postToExtension, type ExtensionBridge } from "./services/extensionBridg
 import type { StudioEngineAssets } from "./services/studioEngines";
 import { WorkspaceController } from "./services/workspaceController";
 
-/** Mounts the controller once the initial tab's viewer reports ready; the ref is already set by then. */
+/**
+ * Mounts the controller once the initial tab's viewer reports ready. The ref is read inside
+ * the event callback — never during render — so the rule against render-time ref access does
+ * not apply here.
+ */
 function mountWhenReady(
   workspaceRef: React.RefObject<StudioWorkspaceHandle | null>,
   controller: WorkspaceController,
@@ -41,6 +45,7 @@ export function App({
     bridge.attachWorkspace(workspace);
     return workspace;
   }, [bridge]);
+  // oxlint-disable-next-line react/refs -- mountWhenReady reads the ref inside the tab-ready callback, not during render
   const onTabReady = useMemo(() => mountWhenReady(workspaceRef, controller), [controller]);
 
   useEffect(() => {

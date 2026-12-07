@@ -53,5 +53,7 @@ async function start(): Promise<void> {
 }
 
 start().catch((error: unknown) => {
-  bridge.reportError(new Error(`Failed to start the classic Mol* viewer: ${getErrorMessage(error)}`));
+  bridge.reportError(
+    new Error(`Failed to start the classic Mol* viewer: ${getErrorMessage(error)}`),
+  );
 });

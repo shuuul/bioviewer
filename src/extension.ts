@@ -27,18 +27,22 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const commands = [
     registerCommand("bioviewer.openFromDatabase", () => openFromDatabase(context, outputChannel)),
-    registerCommand("bioviewer.openFiles", (fileArg?: FileCommandArg, selectedFiles?: vscode.Uri[]) =>
-      openFiles(context, outputChannel, fileArg, selectedFiles)
+    registerCommand(
+      "bioviewer.openFiles",
+      (fileArg?: FileCommandArg, selectedFiles?: vscode.Uri[]) =>
+        openFiles(context, outputChannel, fileArg, selectedFiles),
     ),
     registerCommand("bioviewer.openFolder", (folderUri?: vscode.Uri) =>
-      openFolder(context, outputChannel, folderUri)
+      openFolder(context, outputChannel, folderUri),
     ),
-    registerCommand("bioviewer.addFiles", (fileArg?: FileCommandArg, selectedFiles?: vscode.Uri[], tabId?: string) =>
-      addFiles(context, outputChannel, fileArg, selectedFiles, tabId)
+    registerCommand(
+      "bioviewer.addFiles",
+      (fileArg?: FileCommandArg, selectedFiles?: vscode.Uri[], tabId?: string) =>
+        addFiles(context, outputChannel, fileArg, selectedFiles, tabId),
     ),
     registerCommand("bioviewer.addFolder", (folderUri?: vscode.Uri) =>
-      addFolderToCurrentPanel(context, outputChannel, folderUri)
-    )
+      addFolderToCurrentPanel(context, outputChannel, folderUri),
+    ),
   ];
 
   context.subscriptions.push(outputChannel, ...commands);

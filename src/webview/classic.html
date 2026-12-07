@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -8,7 +8,13 @@
       content="default-src 'none'; img-src ${cspSource} https: data: blob:; style-src ${cspSource}; script-src ${cspSource} 'nonce-${nonce}' 'unsafe-eval' 'wasm-unsafe-eval'; connect-src ${cspSource} https: data: blob:; font-src ${cspSource}; worker-src ${cspSource} blob:;"
     />
     <title>BioViewer - Classic Mol* Viewer</title>
-    <link id="molstar-skin" rel="stylesheet" type="text/css" data-light="${molstarLightCssUri}" data-dark="${molstarDarkCssUri}" />
+    <link
+      id="molstar-skin"
+      rel="stylesheet"
+      type="text/css"
+      data-light="${molstarLightCssUri}"
+      data-dark="${molstarDarkCssUri}"
+    />
     <link rel="stylesheet" type="text/css" href="${classicCssUri}" />
   </head>
   <body>

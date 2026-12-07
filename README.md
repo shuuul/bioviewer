@@ -15,7 +15,7 @@ A powerful Visual Studio Code extension for visualizing biological structures an
 - **🗂️ Workspace Tabs**: Everything opens in one BioViewer panel; files, folders and database entries become viewer tabs you can rename, close, and compare side-by-side in a camera-synced Split View. Objects can be moved or duplicated across tabs from the objects panel's context menu, and closing a tab fails its in-flight and queued loads loudly instead of leaving them hanging
 - **🧬 Structure Analysis**: Superpose structures (US-align, TM-align, sequence-guided), fit models into cryo-EM maps with FlashVESPER, simulate density maps, and evaluate validation metrics — prediction confidence (pLDDT/PAE), map–model fit (Q-score, CC, FSC), structure comparison (lDDT, DockQ), and stereochemistry (clashscore, Ramachandran)
 - **🎞️ Trajectories and Animations**: Load MD trajectories with interactive RMSD/RMSF/Rg plots, play multi-frame structures, and export turntable animations as MP4, WebM, or PNG sequences — saved through the VS Code save dialog like images
-- **🔁 Classic Mol* Viewer** *(deprecated)*: Mol*'s full plugin interface remains available with the `bioviewer.viewer` setting for now, but it is deprecated and will be removed in a future release — new features are studio-viewer only
+- _*🔁 Classic Mol* Viewer_* _(deprecated)_: Mol*'s full plugin interface remains available with the `bioviewer.viewer` setting for now, but it is deprecated and will be removed in a future release — new features are studio-viewer only
 - **🖼️ Publication Image Export**: Export PNG, TIFF, or JPEG at a chosen physical size and PPI, saved through the VS Code save dialog
 - **🗺️ Electron Microscopy Maps**: Full support for MRC, MAP, and CCP4 volume files with proper visualization
 - **🌐 Remote SSH Ready**: Files are sent to the viewer as raw bytes, and `.gz` files stay compressed until the viewer unpacks them
@@ -41,31 +41,31 @@ A powerful Visual Studio Code extension for visualizing biological structures an
 
 ### Commands (Command Palette: `Ctrl+Shift+P` / `Cmd+Shift+P`)
 
-| Command | Description |
-|---------|-------------|
-| `BioViewer: Open Structure from Database` | Load from PDB, AlphaFold, or EMDB into a new viewer tab |
-| `BioViewer: Open Files` | Open selected files in a new viewer tab |
-| `BioViewer: Open Folder` | Load all supported files from a directory into a new viewer tab |
-| `BioViewer: Add Files to Current Tab` | Add files to the active viewer tab |
-| `BioViewer: Add Folder to Current Tab` | Add all supported files from a directory to the active viewer tab |
+| Command                                   | Description                                                       |
+| ----------------------------------------- | ----------------------------------------------------------------- |
+| `BioViewer: Open Structure from Database` | Load from PDB, AlphaFold, or EMDB into a new viewer tab           |
+| `BioViewer: Open Files`                   | Open selected files in a new viewer tab                           |
+| `BioViewer: Open Folder`                  | Load all supported files from a directory into a new viewer tab   |
+| `BioViewer: Add Files to Current Tab`     | Add files to the active viewer tab                                |
+| `BioViewer: Add Folder to Current Tab`    | Add all supported files from a directory to the active viewer tab |
 
 All structures open in one BioViewer panel. The studio viewer organizes them in its own workspace tabs: each "open" command starts a new tab titled after the files or accession, while the "add" commands extend the active tab. Double-click a tab to rename it, right-click it for Split View to compare two scenes with synchronized cameras, and use the "+" button or a tab's viewer menu to open more files or load a trajectory into a tab. Right-click an object in the objects panel to move or duplicate it into another tab — useful for splitting a busy scene into a Split View comparison.
 
 ### Settings
 
-| Setting | Values | Description |
-|---------|--------|-------------|
+| Setting            | Values                        | Description                                                                                                                                                                                                                                 |
+| ------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bioviewer.viewer` | `studio` (default), `classic` | `studio` is the focused objects-and-display interface with workspace tabs; `classic` is Mol*'s own viewer with its full control panels — **deprecated, it will be removed in a future release**. Applies to panels opened after the change. |
 
 ### Supported Formats
 
-| Type | Extensions |
-|------|------------|
-| **Structures** | `.pdb`, `.cif`, `.mmcif`, `.mcif`, `.ent` |
-| **Volume Maps** | `.mrc`, `.map`, `.ccp4` |
-| **Small Molecules** | `.sdf`, `.sd`, `.mol`, `.mol2`, `.pdbqt` |
-| **Marker Models** | `.cmm` |
-| **Compressed** | All above formats with `.gz` compression |
+| Type                | Extensions                                |
+| ------------------- | ----------------------------------------- |
+| **Structures**      | `.pdb`, `.cif`, `.mmcif`, `.mcif`, `.ent` |
+| **Volume Maps**     | `.mrc`, `.map`, `.ccp4`                   |
+| **Small Molecules** | `.sdf`, `.sd`, `.mol`, `.mol2`, `.pdbqt`  |
+| **Marker Models**   | `.cmm`                                    |
+| **Compressed**      | All above formats with `.gz` compression  |
 
 ### CMM Marker Models
 
@@ -104,7 +104,8 @@ Structure and map data is rendered on your local machine — WebGL cannot run on
 This extension was inspired by [molstar/VSCoding-Sequence](https://github.com/molstar/VSCoding-Sequence) and builds upon the powerful [Mol* molecular visualization library](https://github.com/molstar/molstar).
 
 **Key Dependencies:**
-- **[Mol*](https://molstar.org/)** (v5.13.1) - The core molecular visualization engine
+
+- **[Mol\*](https://molstar.org/)** (v5.13.1) - The core molecular visualization engine
 - **[MolStudio](https://www.npmjs.com/package/@molstudio/react)** - The viewer interface on top of Mol*
 - **[PDBe](https://www.ebi.ac.uk/pdbe/)** & **[RCSB PDB](https://www.rcsb.org/)** - Structural databases
 - **[AlphaFold](https://alphafold.ebi.ac.uk/)** - AI protein structure predictions

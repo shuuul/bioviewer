@@ -32,11 +32,7 @@
       "about": "EMD-10275 full-size map, solid isosurface, three iso levels (periodic; GPU on hardware)",
       "engineMode": "none",
       "style": "solid",
-      "isoLevels": [
-        1.5,
-        2.5,
-        3.5
-      ],
+      "isoLevels": [1.5, 2.5, 3.5],
       "trace": false,
       "reps": [
         {
@@ -68,11 +64,7 @@
           },
           "prepare": {
             "label": "emd_10275",
-            "dims": [
-              300,
-              300,
-              300
-            ],
+            "dims": [300, 300, 300],
             "byteLength": 108001024,
             "fetchMs": 21,
             "decompressMs": 75.7
@@ -95,16 +87,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -115,10 +99,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -156,9 +137,7 @@
                 {
                   "ref": "uR-97bpdEt0RWkIzSInElA",
                   "geometryVersion": 0,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -222,16 +201,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -242,10 +213,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -283,9 +251,7 @@
                 {
                   "ref": "uR-97bpdEt0RWkIzSInElA",
                   "geometryVersion": 1,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2.2
@@ -346,16 +312,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -366,10 +324,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 1024,
@@ -407,9 +362,7 @@
                   {
                     "ref": "uR-97bpdEt0RWkIzSInElA",
                     "geometryVersion": 2,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 1.5
@@ -469,16 +422,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -489,10 +434,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 2048,
@@ -530,9 +472,7 @@
                   {
                     "ref": "uR-97bpdEt0RWkIzSInElA",
                     "geometryVersion": 3,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 2.5
@@ -592,16 +532,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -612,10 +544,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 4096,
@@ -653,9 +582,7 @@
                   {
                     "ref": "uR-97bpdEt0RWkIzSInElA",
                     "geometryVersion": 4,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 3.5
@@ -712,16 +639,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -732,10 +651,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 4096,
@@ -773,9 +689,7 @@
                 {
                   "ref": "uR-97bpdEt0RWkIzSInElA",
                   "geometryVersion": 4,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 3.5
@@ -895,11 +809,7 @@
           },
           "prepare": {
             "label": "emd_10275",
-            "dims": [
-              300,
-              300,
-              300
-            ],
+            "dims": [300, 300, 300],
             "byteLength": 108001024,
             "fetchMs": 29.9,
             "decompressMs": 78
@@ -922,16 +832,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -942,10 +844,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -983,9 +882,7 @@
                 {
                   "ref": "Aq5tknZXhbaB6ytIFEbkTA",
                   "geometryVersion": 0,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -1049,16 +946,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -1069,10 +958,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -1110,9 +996,7 @@
                 {
                   "ref": "Aq5tknZXhbaB6ytIFEbkTA",
                   "geometryVersion": 1,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2.2
@@ -1173,16 +1057,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -1193,10 +1069,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 1024,
@@ -1234,9 +1107,7 @@
                   {
                     "ref": "Aq5tknZXhbaB6ytIFEbkTA",
                     "geometryVersion": 2,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 1.5
@@ -1296,16 +1167,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -1316,10 +1179,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 2048,
@@ -1357,9 +1217,7 @@
                   {
                     "ref": "Aq5tknZXhbaB6ytIFEbkTA",
                     "geometryVersion": 3,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 2.5
@@ -1419,16 +1277,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -1439,10 +1289,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 4096,
@@ -1480,9 +1327,7 @@
                   {
                     "ref": "Aq5tknZXhbaB6ytIFEbkTA",
                     "geometryVersion": 4,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 3.5
@@ -1539,16 +1384,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -1559,10 +1396,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 4096,
@@ -1600,9 +1434,7 @@
                 {
                   "ref": "Aq5tknZXhbaB6ytIFEbkTA",
                   "geometryVersion": 4,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 3.5
@@ -1722,11 +1554,7 @@
           },
           "prepare": {
             "label": "emd_10275",
-            "dims": [
-              300,
-              300,
-              300
-            ],
+            "dims": [300, 300, 300],
             "byteLength": 108001024,
             "fetchMs": 21.4,
             "decompressMs": 76.7
@@ -1749,16 +1577,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -1769,10 +1589,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -1810,9 +1627,7 @@
                 {
                   "ref": "2jX6bYkdCs4WTkWG6LfY2Q",
                   "geometryVersion": 0,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -1876,16 +1691,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -1896,10 +1703,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -1937,9 +1741,7 @@
                 {
                   "ref": "2jX6bYkdCs4WTkWG6LfY2Q",
                   "geometryVersion": 1,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2.2
@@ -2000,16 +1802,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -2020,10 +1814,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 1024,
@@ -2061,9 +1852,7 @@
                   {
                     "ref": "2jX6bYkdCs4WTkWG6LfY2Q",
                     "geometryVersion": 2,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 1.5
@@ -2123,16 +1912,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -2143,10 +1924,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 2048,
@@ -2184,9 +1962,7 @@
                   {
                     "ref": "2jX6bYkdCs4WTkWG6LfY2Q",
                     "geometryVersion": 3,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 2.5
@@ -2246,16 +2022,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -2266,10 +2034,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 4096,
@@ -2307,9 +2072,7 @@
                   {
                     "ref": "2jX6bYkdCs4WTkWG6LfY2Q",
                     "geometryVersion": 4,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 3.5
@@ -2366,16 +2129,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -2386,10 +2141,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 4096,
@@ -2427,9 +2179,7 @@
                 {
                   "ref": "2jX6bYkdCs4WTkWG6LfY2Q",
                   "geometryVersion": 4,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 3.5
@@ -2549,11 +2299,7 @@
           },
           "prepare": {
             "label": "emd_10275",
-            "dims": [
-              300,
-              300,
-              300
-            ],
+            "dims": [300, 300, 300],
             "byteLength": 108001024,
             "fetchMs": 17.8,
             "decompressMs": 74.1
@@ -2576,16 +2322,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -2596,10 +2334,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -2637,9 +2372,7 @@
                 {
                   "ref": "zOlaJZJ6_eU2KcGntj4YOA",
                   "geometryVersion": 0,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -2703,16 +2436,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -2723,10 +2448,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -2764,9 +2486,7 @@
                 {
                   "ref": "zOlaJZJ6_eU2KcGntj4YOA",
                   "geometryVersion": 1,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2.2
@@ -2827,16 +2547,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -2847,10 +2559,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 1024,
@@ -2888,9 +2597,7 @@
                   {
                     "ref": "zOlaJZJ6_eU2KcGntj4YOA",
                     "geometryVersion": 2,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 1.5
@@ -2950,16 +2657,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -2970,10 +2669,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 2048,
@@ -3011,9 +2707,7 @@
                   {
                     "ref": "zOlaJZJ6_eU2KcGntj4YOA",
                     "geometryVersion": 3,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 2.5
@@ -3073,16 +2767,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -3093,10 +2779,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 4096,
@@ -3134,9 +2817,7 @@
                   {
                     "ref": "zOlaJZJ6_eU2KcGntj4YOA",
                     "geometryVersion": 4,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 3.5
@@ -3193,16 +2874,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -3213,10 +2886,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 4096,
@@ -3254,9 +2924,7 @@
                 {
                   "ref": "zOlaJZJ6_eU2KcGntj4YOA",
                   "geometryVersion": 4,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 3.5
@@ -3376,11 +3044,7 @@
           },
           "prepare": {
             "label": "emd_10275",
-            "dims": [
-              300,
-              300,
-              300
-            ],
+            "dims": [300, 300, 300],
             "byteLength": 108001024,
             "fetchMs": 22.7,
             "decompressMs": 77.1
@@ -3403,16 +3067,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -3423,10 +3079,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -3464,9 +3117,7 @@
                 {
                   "ref": "0f1lG1OQ9UVRljBkw88qJA",
                   "geometryVersion": 0,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -3530,16 +3181,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -3550,10 +3193,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -3591,9 +3231,7 @@
                 {
                   "ref": "0f1lG1OQ9UVRljBkw88qJA",
                   "geometryVersion": 1,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2.2
@@ -3654,16 +3292,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -3674,10 +3304,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 1024,
@@ -3715,9 +3342,7 @@
                   {
                     "ref": "0f1lG1OQ9UVRljBkw88qJA",
                     "geometryVersion": 2,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 1.5
@@ -3777,16 +3402,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -3797,10 +3414,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 2048,
@@ -3838,9 +3452,7 @@
                   {
                     "ref": "0f1lG1OQ9UVRljBkw88qJA",
                     "geometryVersion": 3,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 2.5
@@ -3900,16 +3512,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -3920,10 +3524,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 4096,
@@ -3961,9 +3562,7 @@
                   {
                     "ref": "0f1lG1OQ9UVRljBkw88qJA",
                     "geometryVersion": 4,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 3.5
@@ -4020,16 +3619,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -4040,10 +3631,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 4096,
@@ -4081,9 +3669,7 @@
                 {
                   "ref": "0f1lG1OQ9UVRljBkw88qJA",
                   "geometryVersion": 4,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 3.5
@@ -4183,11 +3769,7 @@
       "map": {
         "name": "emd_10275",
         "file": "emd_10275.map.gz",
-        "dims": [
-          300,
-          300,
-          300
-        ],
+        "dims": [300, 300, 300],
         "accession": "EMD-10275",
         "voxels": 27000000
       },
@@ -4198,11 +3780,7 @@
       "about": "EMD-10275 wireframe (CPU lines path; wasm on 0.1.8)",
       "engineMode": "none",
       "style": "wireframe",
-      "isoLevels": [
-        1.5,
-        2.5,
-        3.5
-      ],
+      "isoLevels": [1.5, 2.5, 3.5],
       "trace": false,
       "reps": [
         {
@@ -4229,11 +3807,7 @@
           },
           "prepare": {
             "label": "emd_10275",
-            "dims": [
-              300,
-              300,
-              300
-            ],
+            "dims": [300, 300, 300],
             "byteLength": 108001024,
             "fetchMs": 20.9,
             "decompressMs": 75.3
@@ -4256,16 +3830,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -4276,10 +3842,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -4317,9 +3880,7 @@
                 {
                   "ref": "J0nQJkY6Y27PIufqawih6g",
                   "geometryVersion": 0,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -4383,16 +3944,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -4403,10 +3956,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -4444,9 +3994,7 @@
                 {
                   "ref": "J0nQJkY6Y27PIufqawih6g",
                   "geometryVersion": 1,
-                  "visuals": [
-                    "wireframe"
-                  ],
+                  "visuals": ["wireframe"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -4506,16 +4054,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -4526,10 +4066,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 1024,
@@ -4567,9 +4104,7 @@
                 {
                   "ref": "J0nQJkY6Y27PIufqawih6g",
                   "geometryVersion": 2,
-                  "visuals": [
-                    "wireframe"
-                  ],
+                  "visuals": ["wireframe"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2.2
@@ -4630,16 +4165,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -4650,10 +4177,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 2048,
@@ -4691,9 +4215,7 @@
                   {
                     "ref": "J0nQJkY6Y27PIufqawih6g",
                     "geometryVersion": 3,
-                    "visuals": [
-                      "wireframe"
-                    ],
+                    "visuals": ["wireframe"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 1.5
@@ -4753,16 +4275,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -4773,10 +4287,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 4096,
@@ -4814,9 +4325,7 @@
                   {
                     "ref": "J0nQJkY6Y27PIufqawih6g",
                     "geometryVersion": 4,
-                    "visuals": [
-                      "wireframe"
-                    ],
+                    "visuals": ["wireframe"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 2.5
@@ -4876,16 +4385,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -4896,10 +4397,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 5197,
@@ -4937,9 +4435,7 @@
                   {
                     "ref": "J0nQJkY6Y27PIufqawih6g",
                     "geometryVersion": 5,
-                    "visuals": [
-                      "wireframe"
-                    ],
+                    "visuals": ["wireframe"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 3.5
@@ -4996,16 +4492,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -5016,10 +4504,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 5197,
@@ -5057,9 +4542,7 @@
                 {
                   "ref": "J0nQJkY6Y27PIufqawih6g",
                   "geometryVersion": 5,
-                  "visuals": [
-                    "wireframe"
-                  ],
+                  "visuals": ["wireframe"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 3.5
@@ -5179,11 +4662,7 @@
           },
           "prepare": {
             "label": "emd_10275",
-            "dims": [
-              300,
-              300,
-              300
-            ],
+            "dims": [300, 300, 300],
             "byteLength": 108001024,
             "fetchMs": 22.8,
             "decompressMs": 78.7
@@ -5206,16 +4685,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -5226,10 +4697,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -5267,9 +4735,7 @@
                 {
                   "ref": "kciH9R_0f9zvygszg4blYg",
                   "geometryVersion": 0,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -5333,16 +4799,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -5353,10 +4811,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -5394,9 +4849,7 @@
                 {
                   "ref": "kciH9R_0f9zvygszg4blYg",
                   "geometryVersion": 1,
-                  "visuals": [
-                    "wireframe"
-                  ],
+                  "visuals": ["wireframe"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -5456,16 +4909,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -5476,10 +4921,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 1024,
@@ -5517,9 +4959,7 @@
                 {
                   "ref": "kciH9R_0f9zvygszg4blYg",
                   "geometryVersion": 2,
-                  "visuals": [
-                    "wireframe"
-                  ],
+                  "visuals": ["wireframe"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2.2
@@ -5580,16 +5020,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -5600,10 +5032,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 2048,
@@ -5641,9 +5070,7 @@
                   {
                     "ref": "kciH9R_0f9zvygszg4blYg",
                     "geometryVersion": 3,
-                    "visuals": [
-                      "wireframe"
-                    ],
+                    "visuals": ["wireframe"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 1.5
@@ -5703,16 +5130,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -5723,10 +5142,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 4096,
@@ -5764,9 +5180,7 @@
                   {
                     "ref": "kciH9R_0f9zvygszg4blYg",
                     "geometryVersion": 4,
-                    "visuals": [
-                      "wireframe"
-                    ],
+                    "visuals": ["wireframe"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 2.5
@@ -5826,16 +5240,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -5846,10 +5252,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 5197,
@@ -5887,9 +5290,7 @@
                   {
                     "ref": "kciH9R_0f9zvygszg4blYg",
                     "geometryVersion": 5,
-                    "visuals": [
-                      "wireframe"
-                    ],
+                    "visuals": ["wireframe"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 3.5
@@ -5946,16 +5347,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -5966,10 +5359,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 5197,
@@ -6007,9 +5397,7 @@
                 {
                   "ref": "kciH9R_0f9zvygszg4blYg",
                   "geometryVersion": 5,
-                  "visuals": [
-                    "wireframe"
-                  ],
+                  "visuals": ["wireframe"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 3.5
@@ -6129,11 +5517,7 @@
           },
           "prepare": {
             "label": "emd_10275",
-            "dims": [
-              300,
-              300,
-              300
-            ],
+            "dims": [300, 300, 300],
             "byteLength": 108001024,
             "fetchMs": 17,
             "decompressMs": 77.7
@@ -6156,16 +5540,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -6176,10 +5552,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -6217,9 +5590,7 @@
                 {
                   "ref": "5LMyFJvF8UpVGePw74vbHw",
                   "geometryVersion": 0,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -6283,16 +5654,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -6303,10 +5666,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -6344,9 +5704,7 @@
                 {
                   "ref": "5LMyFJvF8UpVGePw74vbHw",
                   "geometryVersion": 1,
-                  "visuals": [
-                    "wireframe"
-                  ],
+                  "visuals": ["wireframe"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -6406,16 +5764,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -6426,10 +5776,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 1024,
@@ -6467,9 +5814,7 @@
                 {
                   "ref": "5LMyFJvF8UpVGePw74vbHw",
                   "geometryVersion": 2,
-                  "visuals": [
-                    "wireframe"
-                  ],
+                  "visuals": ["wireframe"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2.2
@@ -6530,16 +5875,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -6550,10 +5887,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 2048,
@@ -6591,9 +5925,7 @@
                   {
                     "ref": "5LMyFJvF8UpVGePw74vbHw",
                     "geometryVersion": 3,
-                    "visuals": [
-                      "wireframe"
-                    ],
+                    "visuals": ["wireframe"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 1.5
@@ -6653,16 +5985,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -6673,10 +5997,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 4096,
@@ -6714,9 +6035,7 @@
                   {
                     "ref": "5LMyFJvF8UpVGePw74vbHw",
                     "geometryVersion": 4,
-                    "visuals": [
-                      "wireframe"
-                    ],
+                    "visuals": ["wireframe"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 2.5
@@ -6776,16 +6095,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -6796,10 +6107,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 5197,
@@ -6837,9 +6145,7 @@
                   {
                     "ref": "5LMyFJvF8UpVGePw74vbHw",
                     "geometryVersion": 5,
-                    "visuals": [
-                      "wireframe"
-                    ],
+                    "visuals": ["wireframe"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 3.5
@@ -6896,16 +6202,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -6916,10 +6214,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 5197,
@@ -6957,9 +6252,7 @@
                 {
                   "ref": "5LMyFJvF8UpVGePw74vbHw",
                   "geometryVersion": 5,
-                  "visuals": [
-                    "wireframe"
-                  ],
+                  "visuals": ["wireframe"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 3.5
@@ -7079,11 +6372,7 @@
           },
           "prepare": {
             "label": "emd_10275",
-            "dims": [
-              300,
-              300,
-              300
-            ],
+            "dims": [300, 300, 300],
             "byteLength": 108001024,
             "fetchMs": 21.1,
             "decompressMs": 77.2
@@ -7106,16 +6395,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -7126,10 +6407,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -7167,9 +6445,7 @@
                 {
                   "ref": "JXej6jfnM20SCxqM5k3IAg",
                   "geometryVersion": 0,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -7233,16 +6509,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -7253,10 +6521,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -7294,9 +6559,7 @@
                 {
                   "ref": "JXej6jfnM20SCxqM5k3IAg",
                   "geometryVersion": 1,
-                  "visuals": [
-                    "wireframe"
-                  ],
+                  "visuals": ["wireframe"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -7356,16 +6619,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -7376,10 +6631,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 1024,
@@ -7417,9 +6669,7 @@
                 {
                   "ref": "JXej6jfnM20SCxqM5k3IAg",
                   "geometryVersion": 2,
-                  "visuals": [
-                    "wireframe"
-                  ],
+                  "visuals": ["wireframe"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2.2
@@ -7480,16 +6730,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -7500,10 +6742,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 2048,
@@ -7541,9 +6780,7 @@
                   {
                     "ref": "JXej6jfnM20SCxqM5k3IAg",
                     "geometryVersion": 3,
-                    "visuals": [
-                      "wireframe"
-                    ],
+                    "visuals": ["wireframe"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 1.5
@@ -7603,16 +6840,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -7623,10 +6852,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 4096,
@@ -7664,9 +6890,7 @@
                   {
                     "ref": "JXej6jfnM20SCxqM5k3IAg",
                     "geometryVersion": 4,
-                    "visuals": [
-                      "wireframe"
-                    ],
+                    "visuals": ["wireframe"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 2.5
@@ -7726,16 +6950,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -7746,10 +6962,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 5197,
@@ -7787,9 +7000,7 @@
                   {
                     "ref": "JXej6jfnM20SCxqM5k3IAg",
                     "geometryVersion": 5,
-                    "visuals": [
-                      "wireframe"
-                    ],
+                    "visuals": ["wireframe"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 3.5
@@ -7846,16 +7057,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -7866,10 +7069,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 5197,
@@ -7907,9 +7107,7 @@
                 {
                   "ref": "JXej6jfnM20SCxqM5k3IAg",
                   "geometryVersion": 5,
-                  "visuals": [
-                    "wireframe"
-                  ],
+                  "visuals": ["wireframe"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 3.5
@@ -8029,11 +7227,7 @@
           },
           "prepare": {
             "label": "emd_10275",
-            "dims": [
-              300,
-              300,
-              300
-            ],
+            "dims": [300, 300, 300],
             "byteLength": 108001024,
             "fetchMs": 18.5,
             "decompressMs": 77.5
@@ -8056,16 +7250,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -8076,10 +7262,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -8117,9 +7300,7 @@
                 {
                   "ref": "klKL2s0-1JriCAyWR321ZQ",
                   "geometryVersion": 0,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -8183,16 +7364,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -8203,10 +7376,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 8192,
@@ -8244,9 +7414,7 @@
                 {
                   "ref": "klKL2s0-1JriCAyWR321ZQ",
                   "geometryVersion": 1,
-                  "visuals": [
-                    "wireframe"
-                  ],
+                  "visuals": ["wireframe"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -8306,16 +7474,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -8326,10 +7486,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 1024,
@@ -8367,9 +7524,7 @@
                 {
                   "ref": "klKL2s0-1JriCAyWR321ZQ",
                   "geometryVersion": 2,
-                  "visuals": [
-                    "wireframe"
-                  ],
+                  "visuals": ["wireframe"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2.2
@@ -8430,16 +7585,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -8450,10 +7597,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 2048,
@@ -8491,9 +7635,7 @@
                   {
                     "ref": "klKL2s0-1JriCAyWR321ZQ",
                     "geometryVersion": 3,
-                    "visuals": [
-                      "wireframe"
-                    ],
+                    "visuals": ["wireframe"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 1.5
@@ -8553,16 +7695,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -8573,10 +7707,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 4096,
@@ -8614,9 +7745,7 @@
                   {
                     "ref": "klKL2s0-1JriCAyWR321ZQ",
                     "geometryVersion": 4,
-                    "visuals": [
-                      "wireframe"
-                    ],
+                    "visuals": ["wireframe"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 2.5
@@ -8676,16 +7805,8 @@
                     "sigma": 0.0016288581537082791
                   }
                 },
-                "sourceDims": [
-                  300,
-                  300,
-                  300
-                ],
-                "effectiveDims": [
-                  300,
-                  300,
-                  300
-                ],
+                "sourceDims": [300, 300, 300],
+                "effectiveDims": [300, 300, 300],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -8696,10 +7817,7 @@
                   "packedTexture": "8127x3612",
                   "gpuEligible": true,
                   "gpuTextureDefined": true,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines",
-                    "volume-isosurface-texture"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                   "bigTextures": [
                     {
                       "width": 5197,
@@ -8737,9 +7855,7 @@
                   {
                     "ref": "klKL2s0-1JriCAyWR321ZQ",
                     "geometryVersion": 5,
-                    "visuals": [
-                      "wireframe"
-                    ],
+                    "visuals": ["wireframe"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 3.5
@@ -8796,16 +7912,8 @@
                   "sigma": 0.0016288581537082791
                 }
               },
-              "sourceDims": [
-                300,
-                300,
-                300
-              ],
-              "effectiveDims": [
-                300,
-                300,
-                300
-              ],
+              "sourceDims": [300, 300, 300],
+              "effectiveDims": [300, 300, 300],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -8816,10 +7924,7 @@
                 "packedTexture": "8127x3612",
                 "gpuEligible": true,
                 "gpuTextureDefined": true,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines",
-                  "volume-isosurface-texture"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines", "volume-isosurface-texture"],
                 "bigTextures": [
                   {
                     "width": 5197,
@@ -8857,9 +7962,7 @@
                 {
                   "ref": "klKL2s0-1JriCAyWR321ZQ",
                   "geometryVersion": 5,
-                  "visuals": [
-                    "wireframe"
-                  ],
+                  "visuals": ["wireframe"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 3.5
@@ -8959,11 +8062,7 @@
       "map": {
         "name": "emd_10275",
         "file": "emd_10275.map.gz",
-        "dims": [
-          300,
-          300,
-          300
-        ],
+        "dims": [300, 300, 300],
         "accession": "EMD-10275",
         "voxels": 27000000
       },
@@ -8974,11 +8073,7 @@
       "about": "Large map whose packed GPU texture exceeds the texture limit, solid isosurface",
       "engineMode": "none",
       "style": "solid",
-      "isoLevels": [
-        2.5,
-        3.5,
-        4.5
-      ],
+      "isoLevels": [2.5, 3.5, 4.5],
       "trace": false,
       "reps": [
         {
@@ -9005,11 +8100,7 @@
           },
           "prepare": {
             "label": "large",
-            "dims": [
-              512,
-              512,
-              512
-            ],
+            "dims": [512, 512, 512],
             "byteLength": 536871936,
             "fetchMs": 431.2,
             "decompressMs": 1364.2
@@ -9032,16 +8123,8 @@
                   "sigma": 0.04662052169442177
                 }
               },
-              "sourceDims": [
-                512,
-                512,
-                512
-              ],
-              "effectiveDims": [
-                512,
-                512,
-                512
-              ],
+              "sourceDims": [512, 512, 512],
+              "effectiveDims": [512, 512, 512],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -9052,9 +8135,7 @@
                 "packedTexture": "15903x8721",
                 "gpuEligible": false,
                 "gpuTextureDefined": false,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines"],
                 "bigTextures": [
                   {
                     "width": 6565,
@@ -9084,9 +8165,7 @@
                 {
                   "ref": "hG3kBbH-lvxWsncAdQX-kA",
                   "geometryVersion": 0,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -9150,16 +8229,8 @@
                   "sigma": 0.04662052169442177
                 }
               },
-              "sourceDims": [
-                512,
-                512,
-                512
-              ],
-              "effectiveDims": [
-                512,
-                512,
-                512
-              ],
+              "sourceDims": [512, 512, 512],
+              "effectiveDims": [512, 512, 512],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -9170,9 +8241,7 @@
                 "packedTexture": "15903x8721",
                 "gpuEligible": false,
                 "gpuTextureDefined": false,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines"],
                 "bigTextures": [
                   {
                     "width": 6565,
@@ -9202,9 +8271,7 @@
                 {
                   "ref": "hG3kBbH-lvxWsncAdQX-kA",
                   "geometryVersion": 1,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 3.2
@@ -9265,16 +8332,8 @@
                     "sigma": 0.04662052169442177
                   }
                 },
-                "sourceDims": [
-                  512,
-                  512,
-                  512
-                ],
-                "effectiveDims": [
-                  512,
-                  512,
-                  512
-                ],
+                "sourceDims": [512, 512, 512],
+                "effectiveDims": [512, 512, 512],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -9285,9 +8344,7 @@
                   "packedTexture": "15903x8721",
                   "gpuEligible": false,
                   "gpuTextureDefined": false,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines"],
                   "bigTextures": [
                     {
                       "width": 6565,
@@ -9317,9 +8374,7 @@
                   {
                     "ref": "hG3kBbH-lvxWsncAdQX-kA",
                     "geometryVersion": 2,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 2.5
@@ -9379,16 +8434,8 @@
                     "sigma": 0.04662052169442177
                   }
                 },
-                "sourceDims": [
-                  512,
-                  512,
-                  512
-                ],
-                "effectiveDims": [
-                  512,
-                  512,
-                  512
-                ],
+                "sourceDims": [512, 512, 512],
+                "effectiveDims": [512, 512, 512],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -9399,9 +8446,7 @@
                   "packedTexture": "15903x8721",
                   "gpuEligible": false,
                   "gpuTextureDefined": false,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines"],
                   "bigTextures": [
                     {
                       "width": 6565,
@@ -9431,9 +8476,7 @@
                   {
                     "ref": "hG3kBbH-lvxWsncAdQX-kA",
                     "geometryVersion": 3,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 3.5
@@ -9493,16 +8536,8 @@
                     "sigma": 0.04662052169442177
                   }
                 },
-                "sourceDims": [
-                  512,
-                  512,
-                  512
-                ],
-                "effectiveDims": [
-                  512,
-                  512,
-                  512
-                ],
+                "sourceDims": [512, 512, 512],
+                "effectiveDims": [512, 512, 512],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -9513,9 +8548,7 @@
                   "packedTexture": "15903x8721",
                   "gpuEligible": false,
                   "gpuTextureDefined": false,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines"],
                   "bigTextures": [
                     {
                       "width": 6565,
@@ -9545,9 +8578,7 @@
                   {
                     "ref": "hG3kBbH-lvxWsncAdQX-kA",
                     "geometryVersion": 4,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 4.5
@@ -9604,16 +8635,8 @@
                   "sigma": 0.04662052169442177
                 }
               },
-              "sourceDims": [
-                512,
-                512,
-                512
-              ],
-              "effectiveDims": [
-                512,
-                512,
-                512
-              ],
+              "sourceDims": [512, 512, 512],
+              "effectiveDims": [512, 512, 512],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -9624,9 +8647,7 @@
                 "packedTexture": "15903x8721",
                 "gpuEligible": false,
                 "gpuTextureDefined": false,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines"],
                 "bigTextures": [
                   {
                     "width": 6565,
@@ -9656,9 +8677,7 @@
                 {
                   "ref": "hG3kBbH-lvxWsncAdQX-kA",
                   "geometryVersion": 4,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 4.5
@@ -9770,11 +8789,7 @@
           },
           "prepare": {
             "label": "large",
-            "dims": [
-              512,
-              512,
-              512
-            ],
+            "dims": [512, 512, 512],
             "byteLength": 536871936,
             "fetchMs": 289,
             "decompressMs": 1195.7
@@ -9797,16 +8812,8 @@
                   "sigma": 0.04662052169442177
                 }
               },
-              "sourceDims": [
-                512,
-                512,
-                512
-              ],
-              "effectiveDims": [
-                512,
-                512,
-                512
-              ],
+              "sourceDims": [512, 512, 512],
+              "effectiveDims": [512, 512, 512],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -9817,9 +8824,7 @@
                 "packedTexture": "15903x8721",
                 "gpuEligible": false,
                 "gpuTextureDefined": false,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines"],
                 "bigTextures": [
                   {
                     "width": 6565,
@@ -9849,9 +8854,7 @@
                 {
                   "ref": "TiOb6jnp1ylhamvoQI31AQ",
                   "geometryVersion": 0,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -9915,16 +8918,8 @@
                   "sigma": 0.04662052169442177
                 }
               },
-              "sourceDims": [
-                512,
-                512,
-                512
-              ],
-              "effectiveDims": [
-                512,
-                512,
-                512
-              ],
+              "sourceDims": [512, 512, 512],
+              "effectiveDims": [512, 512, 512],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -9935,9 +8930,7 @@
                 "packedTexture": "15903x8721",
                 "gpuEligible": false,
                 "gpuTextureDefined": false,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines"],
                 "bigTextures": [
                   {
                     "width": 6565,
@@ -9967,9 +8960,7 @@
                 {
                   "ref": "TiOb6jnp1ylhamvoQI31AQ",
                   "geometryVersion": 1,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 3.2
@@ -10030,16 +9021,8 @@
                     "sigma": 0.04662052169442177
                   }
                 },
-                "sourceDims": [
-                  512,
-                  512,
-                  512
-                ],
-                "effectiveDims": [
-                  512,
-                  512,
-                  512
-                ],
+                "sourceDims": [512, 512, 512],
+                "effectiveDims": [512, 512, 512],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -10050,9 +9033,7 @@
                   "packedTexture": "15903x8721",
                   "gpuEligible": false,
                   "gpuTextureDefined": false,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines"],
                   "bigTextures": [
                     {
                       "width": 6565,
@@ -10082,9 +9063,7 @@
                   {
                     "ref": "TiOb6jnp1ylhamvoQI31AQ",
                     "geometryVersion": 2,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 2.5
@@ -10144,16 +9123,8 @@
                     "sigma": 0.04662052169442177
                   }
                 },
-                "sourceDims": [
-                  512,
-                  512,
-                  512
-                ],
-                "effectiveDims": [
-                  512,
-                  512,
-                  512
-                ],
+                "sourceDims": [512, 512, 512],
+                "effectiveDims": [512, 512, 512],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -10164,9 +9135,7 @@
                   "packedTexture": "15903x8721",
                   "gpuEligible": false,
                   "gpuTextureDefined": false,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines"],
                   "bigTextures": [
                     {
                       "width": 6565,
@@ -10196,9 +9165,7 @@
                   {
                     "ref": "TiOb6jnp1ylhamvoQI31AQ",
                     "geometryVersion": 3,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 3.5
@@ -10258,16 +9225,8 @@
                     "sigma": 0.04662052169442177
                   }
                 },
-                "sourceDims": [
-                  512,
-                  512,
-                  512
-                ],
-                "effectiveDims": [
-                  512,
-                  512,
-                  512
-                ],
+                "sourceDims": [512, 512, 512],
+                "effectiveDims": [512, 512, 512],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -10278,9 +9237,7 @@
                   "packedTexture": "15903x8721",
                   "gpuEligible": false,
                   "gpuTextureDefined": false,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines"],
                   "bigTextures": [
                     {
                       "width": 6565,
@@ -10310,9 +9267,7 @@
                   {
                     "ref": "TiOb6jnp1ylhamvoQI31AQ",
                     "geometryVersion": 4,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 4.5
@@ -10369,16 +9324,8 @@
                   "sigma": 0.04662052169442177
                 }
               },
-              "sourceDims": [
-                512,
-                512,
-                512
-              ],
-              "effectiveDims": [
-                512,
-                512,
-                512
-              ],
+              "sourceDims": [512, 512, 512],
+              "effectiveDims": [512, 512, 512],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -10389,9 +9336,7 @@
                 "packedTexture": "15903x8721",
                 "gpuEligible": false,
                 "gpuTextureDefined": false,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines"],
                 "bigTextures": [
                   {
                     "width": 6565,
@@ -10421,9 +9366,7 @@
                 {
                   "ref": "TiOb6jnp1ylhamvoQI31AQ",
                   "geometryVersion": 4,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 4.5
@@ -10535,11 +9478,7 @@
           },
           "prepare": {
             "label": "large",
-            "dims": [
-              512,
-              512,
-              512
-            ],
+            "dims": [512, 512, 512],
             "byteLength": 536871936,
             "fetchMs": 306.1,
             "decompressMs": 1117.8
@@ -10562,16 +9501,8 @@
                   "sigma": 0.04662052169442177
                 }
               },
-              "sourceDims": [
-                512,
-                512,
-                512
-              ],
-              "effectiveDims": [
-                512,
-                512,
-                512
-              ],
+              "sourceDims": [512, 512, 512],
+              "effectiveDims": [512, 512, 512],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -10582,9 +9513,7 @@
                 "packedTexture": "15903x8721",
                 "gpuEligible": false,
                 "gpuTextureDefined": false,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines"],
                 "bigTextures": [
                   {
                     "width": 6565,
@@ -10614,9 +9543,7 @@
                 {
                   "ref": "5VNlE16OvgSW5bpcA1d6ZQ",
                   "geometryVersion": 0,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 2
@@ -10680,16 +9607,8 @@
                   "sigma": 0.04662052169442177
                 }
               },
-              "sourceDims": [
-                512,
-                512,
-                512
-              ],
-              "effectiveDims": [
-                512,
-                512,
-                512
-              ],
+              "sourceDims": [512, 512, 512],
+              "effectiveDims": [512, 512, 512],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -10700,9 +9619,7 @@
                 "packedTexture": "15903x8721",
                 "gpuEligible": false,
                 "gpuTextureDefined": false,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines"],
                 "bigTextures": [
                   {
                     "width": 6565,
@@ -10732,9 +9649,7 @@
                 {
                   "ref": "5VNlE16OvgSW5bpcA1d6ZQ",
                   "geometryVersion": 1,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 3.2
@@ -10795,16 +9710,8 @@
                     "sigma": 0.04662052169442177
                   }
                 },
-                "sourceDims": [
-                  512,
-                  512,
-                  512
-                ],
-                "effectiveDims": [
-                  512,
-                  512,
-                  512
-                ],
+                "sourceDims": [512, 512, 512],
+                "effectiveDims": [512, 512, 512],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -10815,9 +9722,7 @@
                   "packedTexture": "15903x8721",
                   "gpuEligible": false,
                   "gpuTextureDefined": false,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines"],
                   "bigTextures": [
                     {
                       "width": 6565,
@@ -10847,9 +9752,7 @@
                   {
                     "ref": "5VNlE16OvgSW5bpcA1d6ZQ",
                     "geometryVersion": 2,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 2.5
@@ -10909,16 +9812,8 @@
                     "sigma": 0.04662052169442177
                   }
                 },
-                "sourceDims": [
-                  512,
-                  512,
-                  512
-                ],
-                "effectiveDims": [
-                  512,
-                  512,
-                  512
-                ],
+                "sourceDims": [512, 512, 512],
+                "effectiveDims": [512, 512, 512],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -10929,9 +9824,7 @@
                   "packedTexture": "15903x8721",
                   "gpuEligible": false,
                   "gpuTextureDefined": false,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines"],
                   "bigTextures": [
                     {
                       "width": 6565,
@@ -10961,9 +9854,7 @@
                   {
                     "ref": "5VNlE16OvgSW5bpcA1d6ZQ",
                     "geometryVersion": 3,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 3.5
@@ -11023,16 +9914,8 @@
                     "sigma": 0.04662052169442177
                   }
                 },
-                "sourceDims": [
-                  512,
-                  512,
-                  512
-                ],
-                "effectiveDims": [
-                  512,
-                  512,
-                  512
-                ],
+                "sourceDims": [512, 512, 512],
+                "effectiveDims": [512, 512, 512],
                 "sourcePeriodic": true,
                 "effectivePeriodic": true,
                 "downsampleFactor": 1,
@@ -11043,9 +9926,7 @@
                   "packedTexture": "15903x8721",
                   "gpuEligible": false,
                   "gpuTextureDefined": false,
-                  "volumePropertyDataKeys": [
-                    "molstar_streamlines"
-                  ],
+                  "volumePropertyDataKeys": ["molstar_streamlines"],
                   "bigTextures": [
                     {
                       "width": 6565,
@@ -11075,9 +9956,7 @@
                   {
                     "ref": "5VNlE16OvgSW5bpcA1d6ZQ",
                     "geometryVersion": 4,
-                    "visuals": [
-                      "solid"
-                    ],
+                    "visuals": ["solid"],
                     "isoValue": {
                       "kind": "relative",
                       "relativeValue": 4.5
@@ -11134,16 +10013,8 @@
                   "sigma": 0.04662052169442177
                 }
               },
-              "sourceDims": [
-                512,
-                512,
-                512
-              ],
-              "effectiveDims": [
-                512,
-                512,
-                512
-              ],
+              "sourceDims": [512, 512, 512],
+              "effectiveDims": [512, 512, 512],
               "sourcePeriodic": true,
               "effectivePeriodic": true,
               "downsampleFactor": 1,
@@ -11154,9 +10025,7 @@
                 "packedTexture": "15903x8721",
                 "gpuEligible": false,
                 "gpuTextureDefined": false,
-                "volumePropertyDataKeys": [
-                  "molstar_streamlines"
-                ],
+                "volumePropertyDataKeys": ["molstar_streamlines"],
                 "bigTextures": [
                   {
                     "width": 6565,
@@ -11186,9 +10055,7 @@
                 {
                   "ref": "5VNlE16OvgSW5bpcA1d6ZQ",
                   "geometryVersion": 4,
-                  "visuals": [
-                    "solid"
-                  ],
+                  "visuals": ["solid"],
                   "isoValue": {
                     "kind": "relative",
                     "relativeValue": 4.5
@@ -11280,11 +10147,7 @@
       "map": {
         "name": "large",
         "file": "emd_55357.map.gz",
-        "dims": [
-          512,
-          512,
-          512
-        ],
+        "dims": [512, 512, 512],
         "accession": "EMD-55357",
         "voxels": 134217728
       },

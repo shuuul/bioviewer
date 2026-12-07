@@ -24,7 +24,9 @@ if (start === -1) {
   throw new Error(`CHANGELOG.md has no section for ${version}`);
 }
 const next = lines.findIndex((line, index) => index > start && line.startsWith("## "));
-const section = lines.slice(start + 1, next === -1 ? undefined : next).filter((line) => line.trim());
+const section = lines
+  .slice(start + 1, next === -1 ? undefined : next)
+  .filter((line) => line.trim());
 
 const breaking = [];
 const grouped = new Map(Object.keys(GROUPS).map((type) => [type, []]));

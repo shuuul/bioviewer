@@ -10,7 +10,7 @@ let activationPromise: Promise<void> | undefined;
 async function waitFor(
   predicate: () => boolean,
   timeoutMs: number,
-  timeoutMessage: string
+  timeoutMessage: string,
 ): Promise<void> {
   const start = Date.now();
 
@@ -44,7 +44,7 @@ export async function closeAllEditors(): Promise<void> {
   await waitFor(
     () => vscode.window.tabGroups.all.every((group) => group.tabs.length === 0),
     3000,
-    "Timed out waiting for editors to close."
+    "Timed out waiting for editors to close.",
   );
 }
 

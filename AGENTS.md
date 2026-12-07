@@ -65,6 +65,7 @@ This file provides guidance to coding agents when working with code in this repo
 ## Essential Commands
 
 ### Development Workflow
+
 - `npm run compile` - Full build: type check, lint, and build extension
 - `npm run watch` - Start development mode with auto-rebuild and type checking
 - `npm run check-types` - TypeScript type checking only
@@ -73,12 +74,14 @@ This file provides guidance to coding agents when working with code in this repo
 - `uvx prek run --all-files` - Run pre-commit checks; use `uvx prek`, not `pre-commit`
 
 ### Testing & Packaging
+
 - `npm run compile-tests` - Compile test files to out/ directory
 - `npm run test:vsix` - Build and install extension locally for testing
 - `npm run build:vsix` - Package extension into releases/bioviewer.vsix
 - `npm run clean` - Clean build artifacts from dist/ and out/ directories
 
 ### Release Management
+
 - `npm run version` - Generate changelog and bump version using commit-and-tag-version
 - To publish a release, push a tag that matches `package.json` version after the release commit is on `origin/master`: `VERSION=$(node -p "require('./package.json').version"); git tag "v$VERSION"; git push origin "v$VERSION"`. The `v*` tag triggers `.github/workflows/release.yml`, which packages the VSIX once and uploads it to the GitHub Release, the VS Code Marketplace and Open VSX. `.github/scripts/release-notes.mjs` builds the GitHub Release notes from the tagged version's `CHANGELOG.md` section (`## [x.y.z](...)`), grouped by entry type; rename `## Unreleased` to the versioned heading in the release commit, and start every entry with a type (`- feat: …`, `- fix: …`, `perf`, `docs`, `refactor`, `test`, `ci`, `chore`) or the release fails.
 - When updating the extension version (manual or scripted), automatically update `CHANGELOG.md` in the same change.
@@ -89,9 +92,19 @@ This file provides guidance to coding agents when working with code in this repo
 ## Memory
 
 ### Release Management
+
 - Automatically update `CHANGELOG.md` whenever the version is updated.
 
+### Classic Viewer Removal Timeline
+
+- The classic Mol* viewer was deprecated in the 0.6.x series. The plan: remove it entirely in
+  the minor after the next one — i.e. if the next release is 0.7.0, the removal lands in 0.8.0.
+  Removal means deleting the `classic` viewer kind, `classic.html`/`classic.js` bundles, the
+  `dist/molstar/` prebuilt assets, `services/classicBackend.ts`, the deprecation warning, and
+  the `bioviewer.viewer` setting, then updating README/AGENTS.md accordingly.
+
 ### Packaging
+
 - The `.vscodeignore` file controls VSIX contents. Since esbuild bundles everything into `dist/`, `node_modules/` and source files are excluded. Keep `.vscodeignore` in sync when adding new top-level directories or build artifacts.
 - Do NOT add a `"files"` field to `package.json` — it conflicts with `.vscodeignore`.
 
@@ -100,10 +113,12 @@ This file provides guidance to coding agents when working with code in this repo
 ### Core Components
 
 **Extension Entry Point (`src/extension.ts`)**
+
 - Thin activation layer: registers 5 commands and wires them to command modules
 - Uses a shared `BioViewer` output channel and disposes it via `context.subscriptions`
 
 **Webview Panel Management (`src/panels/BioViewerPanel.ts`)**
+
 - One singleton panel per viewer kind (`getOrCreate`): the studio viewer organizes structures in its own MolStudio workspace tabs inside that one panel, so "open" commands reveal it instead of spawning editor tabs; `currentPanel` tracks the most recently active panel for the "add to current tab" commands
 - Handles secure webview communication with message filtering
 - Implements ready-state management and correlated load acknowledgements; commands wait for Mol* completion and reject failed loads
@@ -112,12 +127,14 @@ This file provides guidance to coding agents when working with code in this repo
 - Persists viewer settings (language, custom colors) in `globalState`, saves exported images via `showSaveDialog`, and forwards the viewer's "Open file" action (scoped to its workspace tab) to `bioviewer.addFiles`
 
 **Command Modules (`src/commands/*.ts`)**
+
 - `databaseCommands.ts`: database picker + accession prompt + `loadPdb/loadAlphaFoldDb/loadEmdb`
 - `fileCommands.ts`: open/add files/folders (recursive folder scan via `vscode.workspace.fs.readDirectory`), panel selection, file reading, and command dispatch
 - `fileTypes.ts`: supported extension list, open dialog filters, supported-filename matching, file format/command mapping
 - `types.ts`: shared command argument typings
 
 **React Webview (`src/webview/main.tsx`, `src/webview/App.tsx`, `src/webview/classic.ts`, `src/webview/hooks/*`, `src/webview/services/*`)**
+
 - The UI is `<StudioWorkspace>` from the published `@molstudio/react` package (Mol* v5.13.1 via `@molstudio/core`): browser-style workspace tabs with Split View, driven imperatively through the `StudioWorkspaceHandle` ref; BioViewer only supplies theme, locale, settings, engine assets and `saveFile`
 - `services/extensionBridge.ts`: extension messaging for both viewers: routes loads into a sink once a viewer is attached, reports startup failures (`startupFailed` rejects the panel's readiness), correlates image saves
 - `services/workspaceController.ts`: the studio viewer's load sink — routes each load by its protocol `target` (`new` opens a workspace tab shared by the whole batch, replacing the unused initial tab with a titled one for the first batch; `current`/`tab` are pinned to one tab per batch after the first load) into per-tab serial `ViewerController`s; closing a tab disposes its controller so queued loads fail at once and in-flight loads fail when the viewer settles. Unit-tested with vitest (`npm run test:unit`)
@@ -133,7 +150,7 @@ This file provides guidance to coding agents when working with code in this repo
 1. **User Interaction** → VS Code commands (Command Palette/Context Menu)
 2. **File Processing** → Extension reads the file (prefetching the next one in a batch) and, in remote sessions, gzips uncompressed files over 1 MB
 3. **Message Passing** → Extension sends structured data to webview via postMessage
-4. **Mol* Loading** → Webview processes commands and loads data through MolStudio
+4. _*Mol* Loading_* → Webview processes commands and loads data through MolStudio
 5. **Feedback Loop** → Webview returns a correlated success/failure result after loading; the extension settles the command and reports batch counts
 
 ### File Format Handling
@@ -196,6 +213,7 @@ runs on the **local** machine. Data placement is a deliberate trade-off:
 ### Build System
 
 **esbuild Configuration**:
+
 - Bundles extension code into `dist/extension.js`, the React webview into `dist/webview/app.js` + `app.css`, and the classic viewer entry into `dist/webview/classic.js` + `classic.css`
 - Bundles the Mol* modules MolStudio imports into `app.js` and the MolStudio stylesheet into `app.css` (no separate Mol* runtime, no CDN)
 - Bundles the five MolStudio compute workers (surface, metrics, FlashVESPER, FlashVESPER CPU, trajectory) as single-file module workers in `dist/webview/` and copies the four wasm engines to `dist/molstudio/`
@@ -203,6 +221,7 @@ runs on the **local** machine. Data placement is a deliberate trade-off:
 - Supports watch mode for development with problem matcher integration
 
 **Key Build Plugins**:
+
 - `copyHtmlPlugin` - Copies the studio and classic webview templates (placeholders are filled by the panel)
 - `copyMolstarPlugin` - Copies Mol*'s prebuilt viewer for the classic viewer
 - `copyResourcesPlugin` - Copies static assets (icons, etc.)
@@ -219,6 +238,7 @@ runs on the **local** machine. Data placement is a deliberate trade-off:
 ### Extension-Side Logging (`outputChannel.appendLine`)
 
 All extension-side logs follow these rules:
+
 - Use plain English sentences with **no bracket prefixes** (`[Constructor]`, `[Create]`, etc.)
 - Start with a lowercase verb — present tense for ongoing actions, past tense for completed ones:
   - `creating panel...` → `panel created (42ms)`

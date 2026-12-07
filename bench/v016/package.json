@@ -1,9 +1,9 @@
 {
   "name": "bioviewer-bench-v016",
-  "private": true,
   "version": "0.0.0",
-  "type": "module",
+  "private": true,
   "description": "Pinned MolStudio 0.1.6 install used by the benchmark harness for the three-way comparison.",
+  "type": "module",
   "dependencies": {
     "@molstudio/core": "0.1.6",
     "@molstudio/react": "0.1.6",

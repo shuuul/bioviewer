@@ -59,11 +59,7 @@ function addSphere(
       ring.push(
         addVertex(
           mesh,
-          [
-            center[0] + ringRadius * Math.cos(phi),
-            center[1] + ringRadius * Math.sin(phi),
-            z,
-          ],
+          [center[0] + ringRadius * Math.cos(phi), center[1] + ringRadius * Math.sin(phi), z],
           color,
           group,
         ),
@@ -106,15 +102,8 @@ function subtract(
   return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 }
 
-function cross(
-  a: [number, number, number],
-  b: [number, number, number],
-): [number, number, number] {
-  return [
-    a[1] * b[2] - a[2] * b[1],
-    a[2] * b[0] - a[0] * b[2],
-    a[0] * b[1] - a[1] * b[0],
-  ];
+function cross(a: [number, number, number], b: [number, number, number]): [number, number, number] {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 }
 
 function length(vector: [number, number, number]): number {
@@ -127,11 +116,7 @@ function normalize(vector: [number, number, number]): [number, number, number] {
     throw new Error("Cannot normalize a zero-length vector.");
   }
 
-  return [
-    vector[0] / vectorLength,
-    vector[1] / vectorLength,
-    vector[2] / vectorLength,
-  ];
+  return [vector[0] / vectorLength, vector[1] / vectorLength, vector[2] / vectorLength];
 }
 
 function addScaled(
@@ -162,8 +147,7 @@ function addTube(
   }
 
   const axis = normalize(axisVector);
-  const reference: [number, number, number] =
-    Math.abs(axis[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0];
+  const reference: [number, number, number] = Math.abs(axis[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0];
   const u = normalize(cross(axis, reference));
   const v = cross(axis, u);
   const startRing: number[] = [];
@@ -248,7 +232,14 @@ export function buildMarkerPlyMesh(markerSet: MarkerSet): string {
   }
 
   for (const link of links) {
-    addTube(mesh, markers[link.from].position, markers[link.to].position, link.radius, hexToBytes(link.color), group);
+    addTube(
+      mesh,
+      markers[link.from].position,
+      markers[link.to].position,
+      link.radius,
+      hexToBytes(link.color),
+      group,
+    );
     group += 1;
   }
 

@@ -39,10 +39,12 @@ export async function openFromDatabase(
     throw new Error(`Unknown database selection: ${selection}`);
   }
 
-  const accession = (await vscode.window.showInputBox({
-    placeHolder: config.placeholder,
-    prompt: `Enter the ${selection} identifier`,
-  }))?.trim();
+  const accession = (
+    await vscode.window.showInputBox({
+      placeHolder: config.placeholder,
+      prompt: `Enter the ${selection} identifier`,
+    })
+  )?.trim();
 
   if (!accession) {
     outputChannel.appendLine("user cancelled or entered empty accession");
@@ -57,7 +59,11 @@ export async function openFromDatabase(
   await panel.loadContent({
     command: config.command,
     accession,
-    target: { mode: "new", batchId: `batch-database-${accession}-${Date.now()}`, tabTitle: `${selection}: ${accession}` },
+    target: {
+      mode: "new",
+      batchId: `batch-database-${accession}-${Date.now()}`,
+      tabTitle: `${selection}: ${accession}`,
+    },
   });
   outputChannel.appendLine(`loaded ${selection} structure: ${accession}`);
 }

@@ -4,18 +4,11 @@ import * as vscode from "vscode";
 import { gzip } from "zlib";
 import { BioViewerPanel } from "../panels/BioViewerPanel";
 import { getErrorMessage } from "../shared/errors";
-import {
-  buildFileFilters,
-  getFileConfig,
-  isSupportedFileName,
-} from "./fileTypes";
+import { buildFileFilters, getFileConfig, isSupportedFileName } from "./fileTypes";
 import type { FileLoad, LoadTarget } from "../shared/webviewProtocol";
 import type { FileCommandArg } from "./types";
 
-function resolveCommandFiles(
-  fileArg?: FileCommandArg,
-  selectedFiles?: vscode.Uri[],
-): vscode.Uri[] {
+function resolveCommandFiles(fileArg?: FileCommandArg, selectedFiles?: vscode.Uri[]): vscode.Uri[] {
   if (Array.isArray(fileArg)) {
     return fileArg;
   }
@@ -34,9 +27,7 @@ function resolveCommandFiles(
 /** Directory names never scanned when loading a folder recursively */
 const SKIPPED_FOLDER_NAMES = new Set(["node_modules"]);
 
-export async function findSupportedFolderFiles(
-  folderUri: vscode.Uri,
-): Promise<vscode.Uri[]> {
+export async function findSupportedFolderFiles(folderUri: vscode.Uri): Promise<vscode.Uri[]> {
   const files: vscode.Uri[] = [];
   await collectSupportedFiles(folderUri, files);
   return files.sort((a, b) => a.fsPath.localeCompare(b.fsPath));
@@ -57,10 +48,7 @@ async function findFolderFilesOrNotify(
   return files;
 }
 
-async function collectSupportedFiles(
-  folderUri: vscode.Uri,
-  files: vscode.Uri[],
-): Promise<void> {
+async function collectSupportedFiles(folderUri: vscode.Uri, files: vscode.Uri[]): Promise<void> {
   const entries = await vscode.workspace.fs.readDirectory(folderUri);
 
   for (const [name, fileType] of entries) {
@@ -77,9 +65,7 @@ async function collectSupportedFiles(
   }
 }
 
-async function selectFiles(
-  outputChannel: vscode.OutputChannel,
-): Promise<vscode.Uri[]> {
+async function selectFiles(outputChannel: vscode.OutputChannel): Promise<vscode.Uri[]> {
   outputChannel.appendLine("Prompting user to select files");
 
   const options: vscode.OpenDialogOptions = {
@@ -130,12 +116,24 @@ const gzipAsync = promisify(gzip);
  * large uncompressed payloads are gzipped on the remote host and unpacked in the browser.
  * Already-compressed inputs and small files go as-is, since recompression costs more than it saves.
  */
-export function shouldCompressForRemote(remoteName: string | undefined, isCompressed: boolean, byteLength: number): boolean {
-  return remoteName !== undefined && remoteName !== "" && !isCompressed && byteLength >= REMOTE_GZIP_MIN_BYTES;
+export function shouldCompressForRemote(
+  remoteName: string | undefined,
+  isCompressed: boolean,
+  byteLength: number,
+): boolean {
+  return (
+    remoteName !== undefined &&
+    remoteName !== "" &&
+    !isCompressed &&
+    byteLength >= REMOTE_GZIP_MIN_BYTES
+  );
 }
 
 /** Reads a file into the load request the viewer expects. */
-async function readFileLoad(fileUri: vscode.Uri, outputChannel: vscode.OutputChannel): Promise<FileLoad> {
+async function readFileLoad(
+  fileUri: vscode.Uri,
+  outputChannel: vscode.OutputChannel,
+): Promise<FileLoad> {
   const fileName = path.basename(fileUri.fsPath);
   const fileConfig = getFileConfig(fileName);
   if (!fileConfig) {
@@ -186,7 +184,12 @@ async function loadFiles(
         if (index + 1 < files.length) {
           next = read(index + 1);
         }
-        progress.report({ message: files.length > 1 ? `loading ${fileName} (${index + 1}/${files.length})` : `loading ${fileName}` });
+        progress.report({
+          message:
+            files.length > 1
+              ? `loading ${fileName} (${index + 1}/${files.length})`
+              : `loading ${fileName}`,
+        });
         try {
           await panel.loadContent({ ...(await current), target });
           outputChannel.appendLine(`file loaded: ${fileName}`);
@@ -216,8 +219,7 @@ export async function openFiles(
   selectedFiles?: vscode.Uri[],
 ): Promise<void> {
   const resolvedFiles = resolveCommandFiles(fileArg, selectedFiles);
-  const filesToOpen =
-    resolvedFiles.length > 0 ? resolvedFiles : await selectFiles(outputChannel);
+  const filesToOpen = resolvedFiles.length > 0 ? resolvedFiles : await selectFiles(outputChannel);
 
   if (filesToOpen.length === 0) {
     outputChannel.appendLine("No files selected to open");
@@ -276,8 +278,7 @@ export async function addFiles(
   panelKey?: string,
 ): Promise<void> {
   const resolvedFiles = resolveCommandFiles(fileArg, selectedFiles);
-  const filesToAdd =
-    resolvedFiles.length > 0 ? resolvedFiles : await selectFiles(outputChannel);
+  const filesToAdd = resolvedFiles.length > 0 ? resolvedFiles : await selectFiles(outputChannel);
 
   if (filesToAdd.length === 0) {
     outputChannel.appendLine("No files selected to add");

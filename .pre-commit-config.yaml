@@ -1,4 +1,4 @@
-exclude: '^test-resources/'
+exclude: "^test-resources/"
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -21,8 +21,14 @@ repos:
         pass_filenames: false
         files: '^(src/.*\.(ts|tsx)|tsconfig\.json)$'
       - id: lint
-        name: ESLint
+        name: oxlint
         entry: npm run lint
         language: system
         pass_filenames: false
-        files: '^(src/.*\.(ts|tsx)|eslint\.config\.mjs)$'
+        files: '^(src/.*\.(ts|tsx)|\.oxlintrc\.json)$'
+      - id: format
+        name: oxfmt
+        entry: npm run format:check
+        language: system
+        pass_filenames: false
+        files: '\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|json|jsonc|css|html|md|yml|yaml)$'

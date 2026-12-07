@@ -41,10 +41,7 @@ function parsePositiveOptionalNumber(
   return parsedValue;
 }
 
-function parseRequiredNumber(
-  element: Element,
-  attributeName: string,
-): number {
+function parseRequiredNumber(element: Element, attributeName: string): number {
   const rawValue = element.getAttribute(attributeName);
   if (rawValue === null || rawValue.trim() === "") {
     throw new Error(`missing ${attributeName}`);
@@ -65,7 +62,9 @@ function markerError(markerId: string | null, reason: string): Error {
 
 function toHexComponent(value: number): string {
   const clamped = Math.min(Math.max(value, 0), 1);
-  return Math.round(clamped * 255).toString(16).padStart(2, "0");
+  return Math.round(clamped * 255)
+    .toString(16)
+    .padStart(2, "0");
 }
 
 function readColor(

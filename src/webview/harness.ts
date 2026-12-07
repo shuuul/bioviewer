@@ -26,7 +26,20 @@ declare global {
   }
 }
 
-const RES_NAMES = ["ALA", "LEU", "GLU", "SER", "VAL", "GLY", "LYS", "ASP", "PHE", "THR", "ASN", "TYR"];
+const RES_NAMES = [
+  "ALA",
+  "LEU",
+  "GLU",
+  "SER",
+  "VAL",
+  "GLY",
+  "LYS",
+  "ASP",
+  "PHE",
+  "THR",
+  "ASN",
+  "TYR",
+];
 
 /** A compact helix backbone with plausible bond lengths; `bFactor` doubles as pLDDT (0-1 scale). */
 function buildHelixPdb(nRes: number, shiftX: number, bFactor: number): string {
@@ -56,8 +69,18 @@ function buildHelixPdb(nRes: number, shiftX: number, bFactor: number): string {
 
 function lShapedBackboneCoords(): Array<[number, number, number]> {
   return [
-    [-6, -3, -2], [-3, -3, -2], [0, -3, -2], [3, -3, -2], [6, -3, -2],
-    [6, 0, -2], [6, 3, -1], [6, 6, 1], [3, 6, 3.5], [-2, 2, 4], [-4.5, 4, 2.5], [-1, -1.5, 1.5],
+    [-6, -3, -2],
+    [-3, -3, -2],
+    [0, -3, -2],
+    [3, -3, -2],
+    [6, -3, -2],
+    [6, 0, -2],
+    [6, 3, -1],
+    [6, 6, 1],
+    [3, 6, 3.5],
+    [-2, 2, 4],
+    [-4.5, 4, 2.5],
+    [-1, -1.5, 1.5],
   ];
 }
 
@@ -75,7 +98,11 @@ function buildBackbonePdb(coords: Array<[number, number, number]>): string {
   return lines.join("\n") + "\n";
 }
 
-function rotateDeg(point: [number, number, number], deg: number, translate: [number, number, number]): [number, number, number] {
+function rotateDeg(
+  point: [number, number, number],
+  deg: number,
+  translate: [number, number, number],
+): [number, number, number] {
   // Rotation about the z axis is enough for a rigid fit fixture.
   const rad = (deg * Math.PI) / 180;
   const cos = Math.cos(rad);
@@ -108,8 +135,16 @@ export async function runHarness(config: HarnessAssetsConfig): Promise<Record<st
   const checks = result.checks as Record<string, unknown>;
   try {
     // Metrics: geometry, prediction confidence, cryo-EM map-model fit, and comparison.
-    await studio.loadStructure({ data: buildHelixPdb(12, 0, 0.91), label: "modelA", format: "pdb" });
-    await studio.loadStructure({ data: buildHelixPdb(12, 0.4, 0.89), label: "modelB", format: "pdb" });
+    await studio.loadStructure({
+      data: buildHelixPdb(12, 0, 0.91),
+      label: "modelA",
+      format: "pdb",
+    });
+    await studio.loadStructure({
+      data: buildHelixPdb(12, 0.4, 0.89),
+      label: "modelB",
+      format: "pdb",
+    });
     const structures = studio.getSnapshot().objects.filter((object) => object.kind === "structure");
     const [modelA, modelB] = structures;
 
@@ -120,7 +155,9 @@ export async function runHarness(config: HarnessAssetsConfig): Promise<Record<st
     const pae = Array.from({ length: nRes }, (_, i) =>
       Array.from({ length: nRes }, (_, j) => (Math.abs(i - j) <= 2 ? 0.2 : 0.4)),
     );
-    const confidence = await studio.evaluatePredictionMetrics(modelA.id, { confidenceJson: { pae } });
+    const confidence = await studio.evaluatePredictionMetrics(modelA.id, {
+      confidenceJson: { pae },
+    });
     checks.confidence = {
       mean: confidence.plddt?.mean,
       normalized: confidence.plddt?.scaleNormalized,
@@ -128,9 +165,16 @@ export async function runHarness(config: HarnessAssetsConfig): Promise<Record<st
       perResidue: confidence.perResiduePlddt?.length,
     };
 
-    const sim = await studio.simulateMap(modelA.id, { resolution: 3.5, voxelSpacing: 1.5, label: "sim-map" });
+    const sim = await studio.simulateMap(modelA.id, {
+      resolution: 3.5,
+      voxelSpacing: 1.5,
+      label: "sim-map",
+    });
     checks.simulate = { dims: sim.dims };
-    const mapMetrics = await studio.evaluateMapModelMetrics(modelA.id, sim.objectId, { resolution: 3.5, includeFsc: true });
+    const mapMetrics = await studio.evaluateMapModelMetrics(modelA.id, sim.objectId, {
+      resolution: 3.5,
+      includeFsc: true,
+    });
     checks.mapModel = {
       ccMask: mapMetrics.ccMask,
       qScoreMean: mapMetrics.qScoreMean,
@@ -138,8 +182,14 @@ export async function runHarness(config: HarnessAssetsConfig): Promise<Record<st
       perResidueQ: mapMetrics.perResidueQ.length,
     };
 
-    const comparison = await studio.evaluateComparisonMetrics(modelA.id, modelB.id, { method: "residue-number" });
-    checks.comparison = { aligned: comparison.alignedResidues, gdtTs: comparison.gdtTs, lddtCa: comparison.lddtCa };
+    const comparison = await studio.evaluateComparisonMetrics(modelA.id, modelB.id, {
+      method: "residue-number",
+    });
+    checks.comparison = {
+      aligned: comparison.alignedResidues,
+      gdtTs: comparison.gdtTs,
+      lddtCa: comparison.lddtCa,
+    };
 
     const volumeStats = await studio.computeVolumeStats(sim.objectId, 64);
     checks.volumeStats = { voxels: volumeStats.voxelCount, bins: volumeStats.bins.length };
@@ -152,7 +202,11 @@ export async function runHarness(config: HarnessAssetsConfig): Promise<Record<st
     const all = studio.getSnapshot().objects.filter((object) => object.kind === "structure");
     const refStruct = all.find((object) => object.label === "ref.pdb")!;
     const mobStruct = all.find((object) => object.label === "mob.pdb")!;
-    const refMap = await studio.simulateMap(refStruct.id, { resolution: 5.0, voxelSpacing: 1.5, label: "ref.mrc" });
+    const refMap = await studio.simulateMap(refStruct.id, {
+      resolution: 5.0,
+      voxelSpacing: 1.5,
+      label: "ref.mrc",
+    });
     const fit = await studio.fitToMap(refMap.objectId, mobStruct.id, {
       refThreshold: 0.4,
       tgtThreshold: 0.4,
@@ -178,7 +232,10 @@ export async function runHarness(config: HarnessAssetsConfig): Promise<Record<st
         const px = m[0] * ax + m[4] * ay + m[8] * az + m[12];
         const py = m[1] * ax + m[5] * ay + m[9] * az + m[13];
         const pz = m[2] * ax + m[6] * ay + m[10] * az + m[14];
-        maxError = Math.max(maxError, Math.hypot(px - base[i][0], py - base[i][1], pz - base[i][2]));
+        maxError = Math.max(
+          maxError,
+          Math.hypot(px - base[i][0], py - base[i][1], pz - base[i][2]),
+        );
       }
     }
     checks.fit = {
@@ -210,7 +267,9 @@ export async function runHarness(config: HarnessAssetsConfig): Promise<Record<st
         checks.animation = {
           format: "mp4",
           size: bytes.length,
-          hasFtyp: bytes.length > 8 && String.fromCharCode(bytes[4], bytes[5], bytes[6], bytes[7]) === "ftyp",
+          hasFtyp:
+            bytes.length > 8 &&
+            String.fromCharCode(bytes[4], bytes[5], bytes[6], bytes[7]) === "ftyp",
         };
       } catch (error) {
         checks.animation = { format: "mp4", error: (error as Error).message };

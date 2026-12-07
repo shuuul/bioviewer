@@ -3,7 +3,9 @@ export type EditorTheme = "light" | "dark";
 /** VS Code marks the webview body with `vscode-light`, `vscode-dark` or a high-contrast class. */
 export function editorTheme(): EditorTheme {
   const classes = document.body.classList;
-  return classes.contains("vscode-light") || classes.contains("vscode-high-contrast-light") ? "light" : "dark";
+  return classes.contains("vscode-light") || classes.contains("vscode-high-contrast-light")
+    ? "light"
+    : "dark";
 }
 
 /** Calls `listener` whenever the VS Code color theme changes; returns the unsubscribe function. */

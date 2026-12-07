@@ -32,6 +32,7 @@ CI runs the build, type checks, lint, and VS Code integration tests on pull requ
 ## Commit Guidelines
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) style where practical, for example:
+
 - `feat: add xyz`
 - `fix: handle abc edge case`
 - `docs: update contributing guide`

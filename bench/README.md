@@ -8,9 +8,9 @@ upload and the frame that follows — not just a kernel.
 Two projects share one harness source and are bundled against different installs, so the
 comparison runs in one session with the same page, CSP, scenarios and instrumentation:
 
-| project | resolves | represents |
-|---|---|---|
-| `v015` | `bench/v015/node_modules` | `@molstudio/core@0.1.5`, `@molstudio/react@0.1.5`, `molstar@5.13.1` (pre-wasm: no `compute/` worker, no `assets/` wasm) |
+| project | resolves                                                                                                          | represents                                                                                                                                                                                               |
+| ------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v015`  | `bench/v015/node_modules`                                                                                         | `@molstudio/core@0.1.5`, `@molstudio/react@0.1.5`, `molstar@5.13.1` (pre-wasm: no `compute/` worker, no `assets/` wasm)                                                                                  |
 | `after` | repository root `node_modules` + `dist/webview/molstudio-worker.js` + `dist/molstudio/molstudio-wasm-engine.wasm` | whatever the extension currently builds and ships — now `@molstudio/core@0.1.9` (the recorded results were measured on 0.1.8: GPU path for periodic solids, in-process wasm downsample, lazy CPU engine) |
 
 The 0.1.5 rows come from a pinned install rather than an archived bundle: the root
@@ -90,11 +90,11 @@ the user's GPU.
 
 Scenarios:
 
-| scenario | fixture | iso levels | why |
-|---|---|---|---|
-| `emd10275-solid` | `emd_10275` 300³ | 1.5, 2.5, 3.5σ | periodic cryo-EM case; `after` uses Mol* GPU like 0.1.5 |
-| `emd10275-wireframe` | `emd_10275` | 1.5, 2.5, 3.5σ | wireframe/lines never uses Mol* GPU extraction (wasm on `after`) |
-| `large-solid` | `large` 512³ | 2.5, 3.5, 4.5σ | packed texture exceeds `MAX_TEXTURE_SIZE/2`, and 134M voxels exceeds the 128M limit |
+| scenario             | fixture          | iso levels     | why                                                                                 |
+| -------------------- | ---------------- | -------------- | ----------------------------------------------------------------------------------- |
+| `emd10275-solid`     | `emd_10275` 300³ | 1.5, 2.5, 3.5σ | periodic cryo-EM case; `after` uses Mol* GPU like 0.1.5                             |
+| `emd10275-wireframe` | `emd_10275`      | 1.5, 2.5, 3.5σ | wireframe/lines never uses Mol* GPU extraction (wasm on `after`)                    |
+| `large-solid`        | `large` 512³     | 2.5, 3.5, 4.5σ | packed texture exceeds `MAX_TEXTURE_SIZE/2`, and 134M voxels exceeds the 128M limit |
 
 Every rep uses a fresh page (fresh JS heap, fresh WebGL context). The driver writes
 `results/<project>-<gpu>.json` after each scenario, so a partial run still leaves usable data.
@@ -130,10 +130,10 @@ Each scenario loads one map at the default iso level, then performs the measured
 Representation: `solid` is the isosurface mesh; `wireframe` is the same extraction rendered as lines.
 The two GPU modes differ only in the rasterizer:
 
-| `--gpu` | Chrome flags | renderer on this machine | MAX_TEXTURE_SIZE |
-|---|---|---|---|
-| `hardware` | `--enable-gpu --use-angle=metal --ignore-gpu-blocklist` | ANGLE Metal, Apple M2 Pro | 16384 |
-| `swiftshader` | `--use-gl=angle --use-angle=swiftshader` | SwiftShader (software) | 8192 |
+| `--gpu`       | Chrome flags                                            | renderer on this machine  | MAX_TEXTURE_SIZE |
+| ------------- | ------------------------------------------------------- | ------------------------- | ---------------- |
+| `hardware`    | `--enable-gpu --use-angle=metal --ignore-gpu-blocklist` | ANGLE Metal, Apple M2 Pro | 16384            |
+| `swiftshader` | `--use-gl=angle --use-angle=swiftshader`                | SwiftShader (software)    | 8192             |
 
 `MAX_TEXTURE_SIZE` matters: Mol*'s GPU isosurface extraction is only eligible when its packed 2D
 texture (`getVolumeTexture2dLayout`, padding 1) fits in half the limit. The harness mirrors that
@@ -146,7 +146,7 @@ The harness reports which tier actually ran, per scenario:
 - **worker wasm** — `WorkerSurfaceEngine`: a `Worker` was constructed, it answered `ready ok:true`,
   it received mesh/`lines` jobs, and the page itself never called `WebAssembly.instantiate`.
 - **main-thread wasm** — `preferMainThread`: the page instantiates wasm and no worker is created.
-- **Mol* JS** — `MolStudio` falls back to Mol*'s own CPU isosurface when no engine is configured or
+- _*Mol* JS_* — `MolStudio` falls back to Mol*'s own CPU isosurface when no engine is configured or
   the engine fails to initialise.
 - **no engine** — 0.1.5 and any run without `surfaceEngine` wiring.
 

@@ -1,4 +1,9 @@
-import type { MetricsEngineAssets, SurfaceEngineAssets, TrajectoryEngineAssets, VesperEngineAssets } from "@molstudio/core";
+import type {
+  MetricsEngineAssets,
+  SurfaceEngineAssets,
+  TrajectoryEngineAssets,
+  VesperEngineAssets,
+} from "@molstudio/core";
 import type { EngineAssetConfig, WebviewConfig } from "../../shared/webviewProtocol";
 
 async function fetchAsset(url: string, asset: string): Promise<Response> {
@@ -35,7 +40,9 @@ interface BlobWorker {
 
 /** Fetches one worker script into a same-origin blob URL the engines can spawn workers from. */
 async function blobWorker(url: string, asset: string): Promise<BlobWorker> {
-  const blobUrl = URL.createObjectURL(new Blob([await fetchText(url, asset)], { type: "text/javascript" }));
+  const blobUrl = URL.createObjectURL(
+    new Blob([await fetchText(url, asset)], { type: "text/javascript" }),
+  );
   return { url: blobUrl, factory: () => new Worker(blobUrl, { type: "module" }) };
 }
 
@@ -48,16 +55,19 @@ function lazyWasmBytes(url: string, asset: string): () => Promise<ArrayBuffer> {
   };
 }
 
-export async function loadEngineAssets(engines: WebviewConfig["engines"]): Promise<StudioEngineAssets> {
-  const [surfaceWorker, metricsWorker, vesperWorker, vesperCpuWorker, trajectoryWorker] = await Promise.all([
-    blobWorker(engines.surface.workerUrl, "surface worker"),
-    blobWorker(engines.metrics.workerUrl, "metrics worker"),
-    blobWorker(engines.vesper.workerUrl, "FlashVESPER worker"),
-    engines.vesper.cpuWorkerUrl
-      ? blobWorker(engines.vesper.cpuWorkerUrl, "FlashVESPER CPU worker")
-      : Promise.resolve(undefined),
-    blobWorker(engines.trajectory.workerUrl, "trajectory worker"),
-  ]);
+export async function loadEngineAssets(
+  engines: WebviewConfig["engines"],
+): Promise<StudioEngineAssets> {
+  const [surfaceWorker, metricsWorker, vesperWorker, vesperCpuWorker, trajectoryWorker] =
+    await Promise.all([
+      blobWorker(engines.surface.workerUrl, "surface worker"),
+      blobWorker(engines.metrics.workerUrl, "metrics worker"),
+      blobWorker(engines.vesper.workerUrl, "FlashVESPER worker"),
+      engines.vesper.cpuWorkerUrl
+        ? blobWorker(engines.vesper.cpuWorkerUrl, "FlashVESPER CPU worker")
+        : Promise.resolve(undefined),
+      blobWorker(engines.trajectory.workerUrl, "trajectory worker"),
+    ]);
   return {
     surfaceEngine: withLazyBytes(engines.surface, { makeWorker: surfaceWorker.factory }),
     metricsEngine: withLazyBytes(engines.metrics, { makeWorker: metricsWorker.factory }),

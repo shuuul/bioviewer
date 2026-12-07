@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    "dist/",
+    "out/",
+    ".vscode-test/",
+    "bench/out/",
+    "node_modules/",
+    "test-resources/",
+    "releases/",
+    "package-lock.json"
+  ]
+}

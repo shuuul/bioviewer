@@ -69,11 +69,14 @@ export class BioViewerPanel {
   /** Uniquely identifies this panel, so actions it initiates find it again after a dialog. */
   private readonly _key = `panel-${++BioViewerPanel._nextPanelKey}`;
   private _nextRequestId = 0;
-  private readonly _pendingLoads = new Map<string, {
-    resolve: () => void;
-    reject: (error: Error) => void;
-    timeout: NodeJS.Timeout;
-  }>();
+  private readonly _pendingLoads = new Map<
+    string,
+    {
+      resolve: () => void;
+      reject: (error: Error) => void;
+      timeout: NodeJS.Timeout;
+    }
+  >();
   private static readonly LOAD_TIMEOUT_MS = 300000;
 
   /** Flag indicating if the webview is ready */
@@ -117,9 +120,7 @@ export class BioViewerPanel {
     private readonly _viewer: ViewerKind,
   ) {
     const startTime = Date.now();
-    BioViewerPanel._outputChannel.appendLine(
-      `initializing panel: ${panel.title}`,
-    );
+    BioViewerPanel._outputChannel.appendLine(`initializing panel: ${panel.title}`);
 
     this._panel = panel;
     this._globalState = context.globalState;
@@ -141,13 +142,17 @@ export class BioViewerPanel {
     });
     // Disposal can precede the first readiness waiter.
     void this._readyPromise.catch(() => {});
-    this._panel.onDidChangeViewState(({ webviewPanel }) => {
-      if (webviewPanel.active && !this._isDisposed) {
-        BioViewerPanel._panels.delete(this);
-        BioViewerPanel._panels.add(this);
-        BioViewerPanel.currentPanel = this;
-      }
-    }, null, this._disposables);
+    this._panel.onDidChangeViewState(
+      ({ webviewPanel }) => {
+        if (webviewPanel.active && !this._isDisposed) {
+          BioViewerPanel._panels.delete(this);
+          BioViewerPanel._panels.add(this);
+          BioViewerPanel.currentPanel = this;
+        }
+      },
+      null,
+      this._disposables,
+    );
 
     // Set up message handling from webview
     this._setupMessageHandling();
@@ -169,9 +174,7 @@ export class BioViewerPanel {
         );
       }
     } catch (error) {
-      BioViewerPanel._outputChannel.appendLine(
-        `Error: failed to set webview content - ${error}`,
-      );
+      BioViewerPanel._outputChannel.appendLine(`Error: failed to set webview content - ${error}`);
       throw error;
     }
   }
@@ -220,26 +223,25 @@ export class BioViewerPanel {
               this._failStartup(rawMessage.error);
               break;
             }
-            BioViewerPanel._outputChannel.appendLine(
-              `Error from webview: ${rawMessage.error}`,
-            );
+            BioViewerPanel._outputChannel.appendLine(`Error from webview: ${rawMessage.error}`);
             vscode.window.showErrorMessage(`BioViewer: ${rawMessage.error}`);
             break;
 
           case "info":
-            BioViewerPanel._outputChannel.appendLine(
-              `info from webview: ${rawMessage.info}`,
-            );
+            BioViewerPanel._outputChannel.appendLine(`info from webview: ${rawMessage.info}`);
             break;
 
           case "debug":
-            BioViewerPanel._outputChannel.appendLine(
-              `debug: ${rawMessage.message}`,
-            );
+            BioViewerPanel._outputChannel.appendLine(`debug: ${rawMessage.message}`);
             break;
 
           case "saveFile":
-            void this._saveFile(rawMessage.requestId, rawMessage.filename, rawMessage.data, rawMessage.gzipped);
+            void this._saveFile(
+              rawMessage.requestId,
+              rawMessage.filename,
+              rawMessage.data,
+              rawMessage.gzipped,
+            );
             break;
 
           case "updateSettings":
@@ -247,7 +249,13 @@ export class BioViewerPanel {
             break;
 
           case "openFiles":
-            void vscode.commands.executeCommand("bioviewer.addFiles", undefined, undefined, rawMessage.tabId, this._key);
+            void vscode.commands.executeCommand(
+              "bioviewer.addFiles",
+              undefined,
+              undefined,
+              rawMessage.tabId,
+              this._key,
+            );
             break;
         }
       },
@@ -257,7 +265,12 @@ export class BioViewerPanel {
   }
 
   /** Asks where to save a file exported by the viewer, writes it, and reports the outcome back. */
-  private async _saveFile(requestId: string, filename: string, data: Uint8Array, gzipped?: boolean): Promise<void> {
+  private async _saveFile(
+    requestId: string,
+    filename: string,
+    data: Uint8Array,
+    gzipped?: boolean,
+  ): Promise<void> {
     const reply = (message: ExtensionToWebviewMessage): void => {
       void this._panel.webview.postMessage(message);
     };
@@ -290,7 +303,9 @@ export class BioViewerPanel {
       return DEFAULT_SETTINGS;
     }
     if (!isViewerSettings(stored)) {
-      BioViewerPanel._outputChannel.appendLine(`Warning: ignoring invalid stored viewer settings: ${JSON.stringify(stored)}`);
+      BioViewerPanel._outputChannel.appendLine(
+        `Warning: ignoring invalid stored viewer settings: ${JSON.stringify(stored)}`,
+      );
       return DEFAULT_SETTINGS;
     }
     return stored;
@@ -383,15 +398,12 @@ export class BioViewerPanel {
     BioViewerPanel._outputChannel = outputChannel;
 
     // Determine the column to place the panel
-    const column =
-      vscode.window.activeTextEditor?.viewColumn || vscode.ViewColumn.One;
+    const column = vscode.window.activeTextEditor?.viewColumn || vscode.ViewColumn.One;
 
     const panel = vscode.window.createWebviewPanel("BioViewer", "BioViewer", column, {
       enableScripts: true,
       retainContextWhenHidden: true,
-      localResourceRoots: [
-        vscode.Uri.joinPath(context.extensionUri, "dist"),
-      ],
+      localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, "dist")],
     });
 
     let instance: BioViewerPanel;
@@ -440,9 +452,13 @@ export class BioViewerPanel {
       openSettings,
     );
     if (choice === useClassic) {
-      await vscode.workspace.getConfiguration("bioviewer").update("viewer", "classic", vscode.ConfigurationTarget.Global);
+      await vscode.workspace
+        .getConfiguration("bioviewer")
+        .update("viewer", "classic", vscode.ConfigurationTarget.Global);
       BioViewerPanel._outputChannel.appendLine(`viewer switched to classic`);
-      void vscode.window.showInformationMessage("New BioViewer tabs will open in the classic Mol* viewer.");
+      void vscode.window.showInformationMessage(
+        "New BioViewer tabs will open in the classic Mol* viewer.",
+      );
     } else if (choice === openSettings) {
       await vscode.commands.executeCommand("workbench.action.openSettings", "bioviewer.viewer");
     }
@@ -467,7 +483,9 @@ export class BioViewerPanel {
         reject(error);
       };
       const timeout = setTimeout(() => {
-        fail(new Error(`Loading did not complete within ${BioViewerPanel.LOAD_TIMEOUT_MS / 1000}s.`));
+        fail(
+          new Error(`Loading did not complete within ${BioViewerPanel.LOAD_TIMEOUT_MS / 1000}s.`),
+        );
       }, BioViewerPanel.LOAD_TIMEOUT_MS);
       this._pendingLoads.set(requestId, { resolve, reject, timeout });
       const message: ExtensionToWebviewMessage = { ...payload, requestId };
@@ -518,9 +536,7 @@ export class BioViewerPanel {
         try {
           disposable.dispose();
         } catch (error) {
-          BioViewerPanel._outputChannel.appendLine(
-            `Error: failed to dispose resource - ${error}`,
-          );
+          BioViewerPanel._outputChannel.appendLine(`Error: failed to dispose resource - ${error}`);
         }
       }
     }
@@ -531,9 +547,7 @@ export class BioViewerPanel {
         this._panel.dispose();
       }
     } catch (error) {
-      BioViewerPanel._outputChannel.appendLine(
-        `Error: failed to dispose panel - ${error}`,
-      );
+      BioViewerPanel._outputChannel.appendLine(`Error: failed to dispose panel - ${error}`);
     }
   }
 
@@ -564,9 +578,7 @@ export class BioViewerPanel {
         );
         template = fs.readFileSync(htmlPath, "utf8");
         BioViewerPanel._templates.set(viewer, template);
-        BioViewerPanel._outputChannel.appendLine(
-          `cached HTML template from: ${htmlPath}`,
-        );
+        BioViewerPanel._outputChannel.appendLine(`cached HTML template from: ${htmlPath}`);
       }
 
       const values: Record<string, string> = {
