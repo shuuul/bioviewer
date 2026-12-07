@@ -2,22 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
-## Unreleased
+## [0.6.0](https://github.com/shuuul/bioviewer/compare/v0.5.5...v0.6.0) (2026-12-07)
 
-- feat: deprecate the classic Mol* viewer: it will be removed in a future release, its setting now says so, users who open it see a one-time warning pointing at the studio viewer, and the README documents the deprecation.
-
-- feat: the studio viewer now organizes structures in its own workspace tabs inside a single BioViewer panel: `Open Files`/`Open Folder`/database loads open a new viewer tab (titled after the files or accession) instead of spawning a VS Code editor tab per open, `Add Files`/`Add Folder` load into the active viewer tab, and tabs can be renamed, closed, and compared side-by-side in a camera-synced Split View. Repeated classic-viewer opens now also reuse one panel and load into its existing scene.
+- feat: the studio viewer now organizes structures in its own workspace tabs inside a single BioViewer panel: `Open Files`/`Open Folder`/database loads open a new viewer tab (titled after the files or accession) instead of spawning a VS Code editor tab per open, `Add Files`/`Add Folder` load into the active viewer tab, and tabs can be renamed, closed, and compared side-by-side in a camera-synced Split View. Repeated opens in the classic viewer also reuse one panel.
 - feat: objects can be moved or duplicated across viewer tabs from the objects panel's context menu (MolStudio 0.3.2).
+- feat: update MolStudio to 0.3.x, adding structure superposition (US-align, TM-align, sequence-guided), FlashVESPER fit-to-map and map simulation, validation metrics (pLDDT/PAE confidence, cryo-EM Q-score/CC/FSC, lDDT/DockQ comparison, MolProbity stereochemistry), MD trajectory loading and playback with RMSD/RMSF/Rg analysis, animation export (MP4/WebM/PNG sequences), live viewport styles, and adjustable render settings and camera motion. Their wasm engines and workers are bundled with the extension and load lazily.
+- feat: deprecate the classic Mol* viewer: it will be removed in release 0.8.0, its setting now says so, users who open it see a one-time warning pointing at the studio viewer, and the README documents the deprecation.
 - fix: loads that are in flight or queued when their viewer tab is closed now fail loudly instead of completing into a disposed viewer or hanging until timeout, and the rest of a batch whose tab was closed fails instead of silently reopening a replacement tab.
 - fix: a multi-file `Add Files`/`Add Folder` batch can no longer scatter across tabs when the user switches focus or a tab finishes mounting mid-batch, and files opened from a tab's own file picker land in the panel that owns the tab even when focus moved to another panel.
 - fix: a viewer that fails to start now fails the open command immediately instead of timing out after 30 seconds, and the broken panel is closed so the next command starts a fresh one.
 - fix: closing a viewer tab now aborts its in-flight database downloads (PDB, AlphaFold, EMDB, trajectories) instead of letting them finish in the background (MolStudio 0.3.3).
-- feat: update MolStudio to 0.3.1, adding structure superposition (US-align, TM-align, sequence-guided), FlashVESPER fit-to-map and map simulation, validation metrics (pLDDT/PAE confidence, cryo-EM Q-score/CC/FSC, lDDT/DockQ comparison, MolProbity stereochemistry), MD trajectory loading and playback with RMSD/RMSF/Rg analysis, animation export (MP4/WebM/PNG sequences), live viewport styles, and adjustable render settings and camera motion. Their wasm engines and workers are bundled with the extension and load lazily.
 - fix: the studio viewer's own file picker now adds files to the workspace tab it was invoked in instead of whichever tab was active.
 - perf: exported files (images, mmCIF structures, MRC maps, scene bundles) of 256 KB or more are gzipped in the webview before they cross back to the extension host for saving — in remote SSH sessions this is the reverse trip over the network, and uncompressed TIFF/MRC/mmCIF exports compress well.
 - test: unit-test workspace tab routing (first-batch replacement of the initial tab, batch pinning across focus changes, mounting-tab routing, per-tab serial loading, close-time disposal of queued and in-flight loads) with vitest, and panel singleton reuse with vscode-test.
 - test: prove the compute features inside the real webview host: every engine worker compiles its wasm and answers init, and a harness-driven MolStudio reproduces upstream reference values for validation metrics (geometry, pLDDT/PAE, Q-score/CC/FSC, lDDT comparison), FlashVESPER fitting of a rigidly moved backbone (CC > 0.9, sub-angstrom coordinate recovery), and MP4 animation export with a valid ISOBMFF header.
 - test: cover the remote-transfer compression gate (large uncompressed files compress only in remote sessions).
+- chore: lint and formatting migrate to the oxc toolchain (oxlint with warnings denied, oxfmt as the repo formatter); ESLint and typescript-eslint are no longer dependencies.
 
 ## [0.5.5](https://github.com/shuuul/bioviewer/compare/v0.5.4...v0.5.5) (2026-11-10)
 

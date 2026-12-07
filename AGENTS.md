@@ -94,6 +94,11 @@ This file provides guidance to coding agents when working with code in this repo
 ### Release Management
 
 - Automatically update `CHANGELOG.md` whenever the version is updated.
+- Do not run `npm run version` (commit-and-tag-version) blindly: it rewrites the curated
+  `## Unreleased` entries into terse commit-list bullets that violate the entry-type format
+  the release-notes workflow requires. Bump the version in package.json/package-lock.json,
+  rename `## Unreleased` to the versioned heading by hand, then commit — or restore the
+  curated entries after running it.
 
 ### Classic Viewer Removal Timeline
 
