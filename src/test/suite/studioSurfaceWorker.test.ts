@@ -125,4 +125,128 @@ Promise.all([
             panel.dispose();
         }
     });
+
+    /**
+     * Every wasm engine BioViewer wires (surface, metrics, FlashVESPER, trajectory, and the
+     * FlashVESPER CPU sub-worker) must compile and answer its init handshake inside the webview
+     * when started the way `studioEngines.ts` starts it: the worker script fetched into a blob:
+     * module worker, the wasm passed as pre-fetched bytes. This catches missing build artifacts,
+     * truncated worker bundles, CSP violations and ABI mismatches for engines whose features are
+     * only exercised manually.
+     */
+    test("initializes every bundled engine worker with its wasm bytes", async function (this: Mocha.Context) {
+        this.timeout(60000);
+        const extensionUri = vscode.extensions.getExtension("shuuul.bioviewer")!.extensionUri;
+        const engines = [
+            { name: "surface", worker: "molstudio-worker.js", wasm: "molstudio-wasm-engine.wasm", grid: true },
+            { name: "metrics", worker: "molstudio-metrics-worker.js", wasm: "molstudio-metrics.wasm", grid: false },
+            { name: "vesper", worker: "molstudio-vesper-worker.js", wasm: "molstudio-vesper.wasm", grid: false },
+            { name: "vesper-cpu", worker: "molstudio-vesper-cpu-worker.js", wasm: "molstudio-vesper.wasm", grid: false },
+            { name: "trajectory", worker: "molstudio-trajectory-worker.js", wasm: "molstudio-trajectory.wasm", grid: false },
+        ];
+        for (const engine of engines) {
+            assert.ok(
+                fs.existsSync(path.join(extensionUri.fsPath, "dist", "webview", engine.worker)),
+                `the build is missing dist/webview/${engine.worker}`,
+            );
+            assert.ok(
+                fs.existsSync(path.join(extensionUri.fsPath, "dist", "molstudio", engine.wasm)),
+                `the build is missing dist/molstudio/${engine.wasm}`,
+            );
+        }
+
+        const panel = vscode.window.createWebviewPanel("studioEngineWorkers", "engine workers", vscode.ViewColumn.One, {
+            enableScripts: true,
+            localResourceRoots: [vscode.Uri.joinPath(extensionUri, "dist")],
+        });
+        const webview = panel.webview;
+        const nonce = "studioEngineWorkersNonce";
+        const entries = engines.map((engine) => ({
+            ...engine,
+            workerUrl: webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, "dist", "webview", engine.worker)).toString(),
+            wasmUrl: webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, "dist", "molstudio", engine.wasm)).toString(),
+        }));
+        // Keep the CSP in sync with src/webview/bioviewer.html.
+        webview.html = `<!DOCTYPE html><html><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${webview.cspSource} https: data: blob:; style-src ${webview.cspSource}; script-src ${webview.cspSource} 'nonce-${nonce}' 'wasm-unsafe-eval'; connect-src ${webview.cspSource} https: data: blob:; font-src ${webview.cspSource}; worker-src ${webview.cspSource} blob:;">
+</head><body>
+<script nonce="${nonce}">
+const api = acquireVsCodeApi();
+const engines = ${JSON.stringify(entries)};
+const timer = setTimeout(() => api.postMessage({ done: true, ok: false, error: "timed out" }), 45000);
+async function check(engine) {
+  const [workerSource, wasmBytes] = await Promise.all([
+    fetch(engine.workerUrl).then((response) => {
+      if (!response.ok) throw new Error("worker script HTTP " + response.status);
+      return response.text();
+    }),
+    fetch(engine.wasmUrl).then((response) => {
+      if (!response.ok) throw new Error("wasm HTTP " + response.status);
+      return response.arrayBuffer();
+    }),
+  ]);
+  const worker = new Worker(URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" })), { type: "module" });
+  try {
+    await new Promise((resolve, reject) => {
+      const workerTimer = setTimeout(() => reject(new Error("no init reply")), 15000);
+      worker.onerror = (event) => {
+        clearTimeout(workerTimer);
+        reject(new Error("worker error: " + (event.message || "unknown")));
+      };
+      worker.onmessage = (event) => {
+        if (event.data.kind !== "ready") return;
+        clearTimeout(workerTimer);
+        if (event.data.ok === true) resolve();
+        else reject(new Error("init not ok" + (event.data.error ? ": " + event.data.error : "")));
+      };
+      const init = { kind: "init", wasmUrl: wasmBytes };
+      if (engine.grid) {
+        const dims = [2, 2, 2];
+        const data = new Float32Array(8);
+        init.dims = dims;
+        init.data = data;
+        init.wrap = false;
+        worker.postMessage(init, [data.buffer]);
+      } else {
+        worker.postMessage(init);
+      }
+    });
+  } finally {
+    worker.terminate();
+  }
+}
+(async () => {
+  const failures = [];
+  for (const engine of engines) {
+    try {
+      await check(engine);
+    } catch (error) {
+      failures.push(engine.name + ": " + error.message);
+    }
+  }
+  clearTimeout(timer);
+  api.postMessage({ done: true, ok: failures.length === 0, error: failures.join("; ") || undefined });
+})().catch((error) => {
+  clearTimeout(timer);
+  api.postMessage({ done: true, ok: false, error: error.message });
+});
+</script></body></html>`;
+
+        try {
+            const result = await new Promise<{ ok: boolean; error?: string }>((resolve, reject) => {
+                const timeout = setTimeout(() => reject(new Error("timed out waiting for the webview")), 60000);
+                const subscription = webview.onDidReceiveMessage((message: { done?: boolean; ok?: boolean; error?: string }) => {
+                    if (message.done !== true) {
+                        return;
+                    }
+                    clearTimeout(timeout);
+                    subscription.dispose();
+                    resolve({ ok: message.ok === true, error: message.error });
+                });
+            });
+            assert.strictEqual(result.ok, true, result.error ?? "an engine worker failed to initialize");
+        } finally {
+            panel.dispose();
+        }
+    });
 });
