@@ -62,21 +62,25 @@ const copyMolstarPlugin = {
   }
 };
 
-/** The wasm surface engine the studio viewer fetches; it is bundled at dist/molstudio/. */
-const MOLSTUDIO_WASM_ENGINE = {
-  source: path.join("node_modules", "@molstudio", "core", "dist", "assets", "molstudio-wasm-engine.wasm"),
-  destination: path.join("dist", "molstudio", "molstudio-wasm-engine.wasm")
-};
+/** The wasm engines the studio viewer fetches; they are copied to dist/molstudio/. */
+const MOLSTUDIO_WASM_ENGINES = [
+  "molstudio-wasm-engine.wasm",
+  "molstudio-metrics.wasm",
+  "molstudio-vesper.wasm",
+  "molstudio-trajectory.wasm"
+];
 
 const copyMolstudioWasmPlugin = {
   name: "copy-molstudio-wasm-plugin",
   setup(build) {
     build.onEnd(() => {
-      const source = path.join(__dirname, MOLSTUDIO_WASM_ENGINE.source);
-      const destination = path.join(__dirname, MOLSTUDIO_WASM_ENGINE.destination);
-      fs.mkdirSync(path.dirname(destination), { recursive: true });
-      fs.copyFileSync(source, destination);
-      console.log("Copied the MolStudio wasm engine to dist/molstudio/");
+      const sourceDir = path.join(__dirname, "node_modules", "@molstudio", "core", "dist", "assets");
+      const destDir = path.join(__dirname, "dist", "molstudio");
+      fs.mkdirSync(destDir, { recursive: true });
+      for (const file of MOLSTUDIO_WASM_ENGINES) {
+        fs.copyFileSync(path.join(sourceDir, file), path.join(destDir, file));
+      }
+      console.log("Copied the MolStudio wasm engines to dist/molstudio/");
     });
   }
 };
@@ -121,10 +125,16 @@ async function main() {
     ]
   });
 
-  // The studio viewer starts this worker with `new Worker(url, { type: "module" })`;
-  // bundling it keeps it a single file that imports nothing at runtime.
+  // The studio viewer starts these workers with `new Worker(url, { type: "module" })`;
+  // bundling each keeps it a single file that imports nothing at runtime.
   const studioWorkerContext = await esbuild.context({
-    entryPoints: [path.join(__dirname, "node_modules", "@molstudio", "core", "dist", "compute", "worker.js")],
+    entryPoints: {
+      "molstudio-worker": path.join(__dirname, "node_modules", "@molstudio", "core", "dist", "compute", "worker.js"),
+      "molstudio-metrics-worker": path.join(__dirname, "node_modules", "@molstudio", "core", "dist", "compute", "metrics-worker.js"),
+      "molstudio-vesper-worker": path.join(__dirname, "node_modules", "@molstudio", "core", "dist", "compute", "vesper-worker.js"),
+      "molstudio-vesper-cpu-worker": path.join(__dirname, "node_modules", "@molstudio", "core", "dist", "compute", "vesper-cpu-worker.js"),
+      "molstudio-trajectory-worker": path.join(__dirname, "node_modules", "@molstudio", "core", "dist", "compute", "trajectory-worker.js")
+    },
     bundle: true,
     format: "esm",
     minify: production,
@@ -132,9 +142,9 @@ async function main() {
     sourcesContent: false,
     platform: "browser",
     target: ["es2022"],
-    outfile: "dist/webview/molstudio-worker.js",
+    outdir: "dist/webview",
     logLevel: "silent",
-    plugins: [createProblemMatcherPlugin("studio worker")]
+    plugins: [createProblemMatcherPlugin("studio workers")]
   });
 
   const webviewContext = await esbuild.context({

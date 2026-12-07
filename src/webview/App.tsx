@@ -1,21 +1,47 @@
-import { useEffect, useState } from "react";
-import { Studio } from "@molstudio/react";
-import type { SurfaceEngineAssets } from "@molstudio/core";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { StudioWorkspace } from "@molstudio/react";
+import type { StudioWorkspaceHandle, WorkspaceTabSpec } from "@molstudio/react";
+import type { MolStudio } from "@molstudio/core";
 import type { ViewerSettings, WebviewConfig } from "../shared/webviewProtocol";
 import { useVsCodeTheme } from "./hooks/useVsCodeTheme";
 import { postToExtension, type ExtensionBridge } from "./services/extensionBridge";
+import type { StudioEngineAssets } from "./services/studioEngines";
+import { WorkspaceController } from "./services/workspaceController";
+
+/** Mounts the controller once the initial tab's viewer reports ready; the ref is already set by then. */
+function mountWhenReady(
+  workspaceRef: React.RefObject<StudioWorkspaceHandle | null>,
+  controller: WorkspaceController,
+): (tab: WorkspaceTabSpec, studio: MolStudio) => void {
+  let mounted = false;
+  return (tab, studio) => {
+    controller.handleTabReady(tab, studio);
+    if (mounted || !workspaceRef.current) {
+      return;
+    }
+    mounted = true;
+    controller.mount(workspaceRef.current, tab, studio);
+  };
+}
 
 export function App({
   config,
   bridge,
-  surfaceEngine,
+  engines,
 }: {
   config: WebviewConfig;
   bridge: ExtensionBridge;
-  surfaceEngine: SurfaceEngineAssets;
+  engines: StudioEngineAssets;
 }) {
   const theme = useVsCodeTheme();
   const [settings, setSettings] = useState(config.settings);
+  const workspaceRef = useRef<StudioWorkspaceHandle>(null);
+  const controller = useMemo(() => {
+    const workspace = new WorkspaceController(postToExtension);
+    bridge.attachWorkspace(workspace);
+    return workspace;
+  }, [bridge]);
+  const onTabReady = useMemo(() => mountWhenReady(workspaceRef, controller), [controller]);
 
   useEffect(() => {
     if (settings !== config.settings) {
@@ -28,17 +54,22 @@ export function App({
   };
 
   return (
-    <Studio
+    <StudioWorkspace
+      ref={workspaceRef}
       theme={theme}
       customColors={settings.customColors}
       onCustomColorsChange={(customColors) => update({ customColors })}
       locale={settings.locale ?? config.displayLanguage}
       onLocaleChange={(locale) => update({ locale })}
-      onOpenFile={() => postToExtension({ command: "openFiles" })}
-      onReady={(studio) => bridge.attach(studio)}
+      onOpenFile={(studio) => {
+        const tabId = controller.tabIdOf(studio);
+        postToExtension({ command: "openFiles", ...(tabId ? { tabId } : {}) });
+      }}
+      onTabReady={onTabReady}
+      onActiveStudioChange={(_studio, tab) => controller.handleActiveTab(tab)}
       onError={(error) => bridge.reportError(error)}
       saveFile={bridge.saveFile}
-      studioOptions={{ surfaceEngine }}
+      studioOptions={engines}
     />
   );
 }

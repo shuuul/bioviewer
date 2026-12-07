@@ -64,6 +64,19 @@ suite("BioViewer Example Files Test Suite", () => {
         assert.strictEqual(viewerTabs.length, 1);
     });
 
+    test("Repeated opens share one editor tab and reveal it", async function(this: Mocha.Context) {
+        this.timeout(timeout);
+        const cif = getExampleUri("6GIQ_ba1.cif");
+        const sdf = getExampleUri("ADP_ideal.sdf");
+        await vscode.commands.executeCommand("bioviewer.openFiles", [cif]);
+        await vscode.commands.executeCommand("bioviewer.openFiles", [sdf]);
+        await vscode.commands.executeCommand("bioviewer.addFiles", [sdf]);
+        const viewerTabs = vscode.window.tabGroups.all.flatMap((group) => group.tabs)
+            .filter((tab) => tab.input instanceof vscode.TabInputWebview);
+        // Both opens land as workspace tabs inside the one studio panel.
+        assert.strictEqual(viewerTabs.length, 1);
+    });
+
     test("Should load uppercase gzip files through the viewer", async function(this: Mocha.Context) {
         this.timeout(timeout);
         const root = vscode.Uri.file(path.join(os.tmpdir(), `bioviewer-gzip-${Date.now()}`));

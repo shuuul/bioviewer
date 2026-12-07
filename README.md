@@ -12,6 +12,9 @@ A powerful Visual Studio Code extension for visualizing biological structures an
 ## ✨ Key Features
 
 - **🧭 Focused Viewer Interface**: An objects list and a per-object inspector (representation, color, opacity, focus) built with [MolStudio](https://www.npmjs.com/package/@molstudio/react), replacing the full Mol* control panels; follows the VS Code light/dark theme and display language
+- **🗂️ Workspace Tabs**: Everything opens in one BioViewer panel; files, folders and database entries become viewer tabs you can rename, close, and compare side-by-side in a camera-synced Split View
+- **🧬 Structure Analysis**: Superpose structures (US-align, TM-align, sequence-guided), fit models into cryo-EM maps with FlashVESPER, simulate density maps, and evaluate validation metrics — prediction confidence (pLDDT/PAE), map–model fit (Q-score, CC, FSC), structure comparison (lDDT, DockQ), and stereochemistry (clashscore, Ramachandran)
+- **🎞️ Trajectories and Animations**: Load MD trajectories with interactive RMSD/RMSF/Rg plots, play multi-frame structures, and export turntable animations as MP4, WebM, or PNG sequences
 - **🔁 Classic Mol* Viewer**: Switch back to Mol*'s full plugin interface with the `bioviewer.viewer` setting; it also follows the VS Code light/dark theme
 - **🖼️ Publication Image Export**: Export PNG, TIFF, or JPEG at a chosen physical size and PPI, saved through the VS Code save dialog
 - **🗺️ Electron Microscopy Maps**: Full support for MRC, MAP, and CCP4 volume files with proper visualization
@@ -40,17 +43,19 @@ A powerful Visual Studio Code extension for visualizing biological structures an
 
 | Command | Description |
 |---------|-------------|
-| `BioViewer: Open Structure from Database` | Load from PDB, AlphaFold, or EMDB |
-| `BioViewer: Open Files` | Open selected files in new tab |
-| `BioViewer: Open Folder` | Load all supported files from directory |
-| `BioViewer: Add Files to Current Tab` | Add files to active tab |
-| `BioViewer: Add Folder to Current Tab` | Add all supported files from directory to active tab |
+| `BioViewer: Open Structure from Database` | Load from PDB, AlphaFold, or EMDB into a new viewer tab |
+| `BioViewer: Open Files` | Open selected files in a new viewer tab |
+| `BioViewer: Open Folder` | Load all supported files from a directory into a new viewer tab |
+| `BioViewer: Add Files to Current Tab` | Add files to the active viewer tab |
+| `BioViewer: Add Folder to Current Tab` | Add all supported files from a directory to the active viewer tab |
+
+All structures open in one BioViewer panel. The studio viewer organizes them in its own workspace tabs: each "open" command starts a new tab titled after the files or accession, while the "add" commands extend the active tab. Double-click a tab to rename it, drag structures into Split View to compare two scenes with synchronized cameras, and use the "+" menu to open more files or load a trajectory.
 
 ### Settings
 
 | Setting | Values | Description |
 |---------|--------|-------------|
-| `bioviewer.viewer` | `studio` (default), `classic` | `studio` is the focused objects-and-display interface; `classic` is Mol*'s own viewer with its full control panels. Applies to tabs opened after the change. |
+| `bioviewer.viewer` | `studio` (default), `classic` | `studio` is the focused objects-and-display interface with workspace tabs; `classic` is Mol*'s own viewer with its full control panels. Applies to panels opened after the change. |
 
 ### Supported Formats
 

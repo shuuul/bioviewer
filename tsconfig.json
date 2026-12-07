@@ -21,5 +21,5 @@
 		"noFallthroughCasesInSwitch": true
 	},
 	// The bundled webview is checked by src/webview/tsconfig.json; bench/ is a separate package.
-	"exclude": ["src/webview", "bench"]
+	"exclude": ["src/webview", "bench", "vitest.config.mts"]
 }

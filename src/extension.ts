@@ -33,8 +33,8 @@ export function activate(context: vscode.ExtensionContext): void {
     registerCommand("bioviewer.openFolder", (folderUri?: vscode.Uri) =>
       openFolder(context, outputChannel, folderUri)
     ),
-    registerCommand("bioviewer.addFiles", (fileArg?: FileCommandArg, selectedFiles?: vscode.Uri[]) =>
-      addFiles(context, outputChannel, fileArg, selectedFiles)
+    registerCommand("bioviewer.addFiles", (fileArg?: FileCommandArg, selectedFiles?: vscode.Uri[], tabId?: string) =>
+      addFiles(context, outputChannel, fileArg, selectedFiles, tabId)
     ),
     registerCommand("bioviewer.addFolder", (folderUri?: vscode.Uri) =>
       addFolderToCurrentPanel(context, outputChannel, folderUri)

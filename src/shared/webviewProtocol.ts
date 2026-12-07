@@ -10,9 +10,21 @@ export interface FileLoad {
   label: string;
 }
 
+/**
+ * Where a load lands in the studio workspace:
+ * - `new` opens a workspace tab (titled `tabTitle`); loads in one batch share a `batchId`.
+ * - `current` loads into the active workspace tab, opening one when none exists.
+ * - `tab` targets one tab by id, used for loads the viewer itself initiates.
+ * The classic viewer has no tabs and ignores the target.
+ */
+export type LoadTarget =
+  | { mode: "new"; batchId: string; tabTitle: string }
+  | { mode: "current" }
+  | { mode: "tab"; tabId: string };
+
 export type LoadPayload =
-  | { command: DatabaseCommand; accession: string }
-  | FileLoad;
+  | { command: DatabaseCommand; accession: string; target: LoadTarget }
+  | (FileLoad & { target: LoadTarget });
 
 export type LoadMessage = LoadPayload & { requestId: string };
 
@@ -29,19 +41,33 @@ export interface ViewerSettings {
   locale: string | null;
 }
 
-/** The wasm surface engine assets the studio viewer runs, served from the extension's dist/. */
-export interface SurfaceEngineConfig {
+/** The assets of one wasm engine the studio viewer runs, served from the extension's dist/. */
+export interface EngineAssetConfig {
   /** Webview URI of the wasm module. */
   wasmUrl: string;
   /** Webview URI of the module worker that runs the wasm engine off the main thread. */
   workerUrl: string;
+  /** FlashVESPER only: its CPU sub-worker script. */
+  cpuWorkerUrl?: string;
 }
 
 /** Injected into the webview HTML so the first render already uses the user's settings. */
 export interface WebviewConfig {
   settings: ViewerSettings;
   displayLanguage: string;
-  surfaceEngine: SurfaceEngineConfig;
+  engines: {
+    surface: EngineAssetConfig;
+    metrics: EngineAssetConfig;
+    vesper: EngineAssetConfig;
+    trajectory: EngineAssetConfig;
+  };
+}
+
+function isEngineAssetConfig(value: unknown): value is EngineAssetConfig {
+  return isRecord(value) &&
+    typeof value.wasmUrl === "string" && value.wasmUrl.length > 0 &&
+    typeof value.workerUrl === "string" && value.workerUrl.length > 0 &&
+    (value.cpuWorkerUrl === undefined || typeof value.cpuWorkerUrl === "string");
 }
 
 /** The config is injected as an attribute, so it is parsed at the webview boundary. */
@@ -49,9 +75,11 @@ export function isWebviewConfig(value: unknown): value is WebviewConfig {
   return isRecord(value) &&
     isViewerSettings(value.settings) &&
     typeof value.displayLanguage === "string" &&
-    isRecord(value.surfaceEngine) &&
-    typeof value.surfaceEngine.wasmUrl === "string" && value.surfaceEngine.wasmUrl.length > 0 &&
-    typeof value.surfaceEngine.workerUrl === "string" && value.surfaceEngine.workerUrl.length > 0;
+    isRecord(value.engines) &&
+    isEngineAssetConfig(value.engines.surface) &&
+    isEngineAssetConfig(value.engines.metrics) &&
+    isEngineAssetConfig(value.engines.vesper) &&
+    isEngineAssetConfig(value.engines.trajectory);
 }
 
 export type WebviewToExtensionMessage =
@@ -60,11 +88,12 @@ export type WebviewToExtensionMessage =
   | { command: "error"; error: string }
   | { command: "info"; info: string }
   | { command: "debug"; message: string }
-  | { command: "loadResult"; requestId: string; success: true }
-  | { command: "loadResult"; requestId: string; success: false; error: string }
+  | { command: "loadResult"; requestId: string; success: true; tabId?: string }
+  | { command: "loadResult"; requestId: string; success: false; error: string; tabId?: string }
   | { command: "saveFile"; requestId: string; filename: string; data: Uint8Array }
   | { command: "updateSettings"; settings: ViewerSettings }
-  | { command: "openFiles" };
+  /** The viewer's own file picker action; `tabId` scopes it to the workspace tab it was invoked in. */
+  | { command: "openFiles"; tabId?: string };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -103,13 +132,29 @@ export function isWebviewToExtensionMessage(value: unknown): value is WebviewToE
       return hasRequestId(value) && (
         value.success === true ||
         (value.success === false && hasString(value, "error"))
-      );
+      ) && (value.tabId === undefined || typeof value.tabId === "string");
     case "saveFile":
       return hasRequestId(value) && hasString(value, "filename") && value.data instanceof Uint8Array;
     case "updateSettings":
       return isViewerSettings(value.settings);
     case "openFiles":
+      return value.tabId === undefined || typeof value.tabId === "string";
+    default:
+      return false;
+  }
+}
+
+function isLoadTarget(value: unknown): value is LoadTarget {
+  if (!isRecord(value) || typeof value.mode !== "string") {
+    return false;
+  }
+  switch (value.mode) {
+    case "new":
+      return hasString(value, "batchId") && hasString(value, "tabTitle");
+    case "current":
       return true;
+    case "tab":
+      return hasString(value, "tabId");
     default:
       return false;
   }
@@ -124,7 +169,7 @@ export function isExtensionToWebviewMessage(value: unknown): value is ExtensionT
     case "loadPdb":
     case "loadAlphaFoldDb":
     case "loadEmdb":
-      return hasString(value, "accession");
+      return hasString(value, "accession") && isLoadTarget(value.target);
     case "loadStructure":
     case "loadVolume":
     case "loadMarkers":
@@ -132,7 +177,8 @@ export function isExtensionToWebviewMessage(value: unknown): value is ExtensionT
         hasString(value, "format") &&
         (value.command !== "loadMarkers" || value.format === "cmm") &&
         typeof value.isCompressed === "boolean" &&
-        hasString(value, "label");
+        hasString(value, "label") &&
+        isLoadTarget(value.target);
     case "saveResult":
       return value.success === true || (value.success === false && hasString(value, "error"));
     default:

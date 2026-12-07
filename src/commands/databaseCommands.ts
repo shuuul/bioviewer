@@ -51,13 +51,13 @@ export async function openFromDatabase(
 
   outputChannel.appendLine(`user entered accession: ${accession}`);
 
-  const panel = BioViewerPanel.create(
-    context,
-    `BioViewer - ${selection}: ${accession}`,
-    outputChannel,
-  );
+  const panel = BioViewerPanel.getOrCreate(context, outputChannel);
 
   outputChannel.appendLine(`loading ${selection} structure: ${accession}`);
-  await panel.loadContent({ command: config.command, accession });
+  await panel.loadContent({
+    command: config.command,
+    accession,
+    target: { mode: "new", batchId: `batch-database-${accession}-${Date.now()}`, tabTitle: `${selection}: ${accession}` },
+  });
   outputChannel.appendLine(`loaded ${selection} structure: ${accession}`);
 }

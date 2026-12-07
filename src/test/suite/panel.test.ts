@@ -104,7 +104,7 @@ suite("BioViewer Panel Lifecycle", () => {
     test("Only matching completion settles a load; info is not completion", async () => {
         messages.fire({ command: "ready" });
         let completed = false;
-        const loading = instance.loadContent({ command: "loadPdb", accession: "6giq" }).then(() => { completed = true; });
+        const loading = instance.loadContent({ command: "loadPdb", accession: "6giq", target: { mode: "current" } }).then(() => { completed = true; });
         await new Promise((resolve) => setImmediate(resolve));
         assert.strictEqual(posted.length, 1);
         messages.fire({ command: "info", info: "progress" });
@@ -119,7 +119,7 @@ suite("BioViewer Panel Lifecycle", () => {
 
     test("Viewer parsing failures reject the corresponding load", async () => {
         messages.fire({ command: "ready" });
-        const loading = instance.loadContent({ command: "loadPdb", accession: "bad" });
+        const loading = instance.loadContent({ command: "loadPdb", accession: "bad", target: { mode: "current" } });
         const rejected = assert.rejects(loading, /Invalid structure/);
         await new Promise((resolve) => setImmediate(resolve));
         messages.fire({ command: "loadResult", requestId: posted[0].requestId, success: false, error: "Invalid structure" });
@@ -130,21 +130,60 @@ suite("BioViewer Panel Lifecycle", () => {
     test("Undelivered messages fail immediately", async () => {
         messages.fire({ command: "ready" });
         delivery = false;
-        await assert.rejects(instance.loadContent({ command: "loadPdb", accession: "6giq" }), /Failed to deliver/);
+        await assert.rejects(instance.loadContent({ command: "loadPdb", accession: "6giq", target: { mode: "current" } }), /Failed to deliver/);
         assert.strictEqual(instance.isLoading, false);
     });
 
     test("Closing rejects pending loads and clears current panel", async () => {
         messages.fire({ command: "ready" });
         BioViewerPanel.currentPanel = instance;
-        const loading = instance.loadContent({ command: "loadPdb", accession: "6giq" });
+        const loading = instance.loadContent({ command: "loadPdb", accession: "6giq", target: { mode: "current" } });
         const rejected = assert.rejects(loading, /panel was closed/);
         await new Promise((resolve) => setImmediate(resolve));
         disposed.fire();
         await rejected;
         assert.strictEqual(instance.isLoading, false);
         assert.strictEqual(BioViewerPanel.currentPanel, undefined);
-        await assert.rejects(instance.loadContent({ command: "loadPdb", accession: "6giq" }), /panel was closed/);
+        await assert.rejects(instance.loadContent({ command: "loadPdb", accession: "6giq", target: { mode: "current" } }), /panel was closed/);
+    });
+
+    test("getOrCreate reuses one panel per viewer and reveals it", () => {
+        const window = vscode.window as { createWebviewPanel: unknown };
+        const original = window.createWebviewPanel;
+        let created = 0;
+        let revealed = 0;
+        const createdPanels: vscode.WebviewPanel[] = [];
+        window.createWebviewPanel = () => {
+            created++;
+            const panel = {
+                title: "test",
+                onDidDispose: disposed.event,
+                onDidChangeViewState: changes.event,
+                webview: {
+                    html: "",
+                    cspSource: "https://test.invalid",
+                    asWebviewUri: (uri: vscode.Uri) => uri,
+                    onDidReceiveMessage: messages.event,
+                    postMessage: async () => true,
+                },
+                reveal: () => { revealed++; },
+                dispose: () => disposed.fire(),
+            } as unknown as vscode.WebviewPanel;
+            createdPanels.push(panel);
+            return panel;
+        };
+        const globalState = { get: () => true, update: async () => {} } as unknown as PanelContext["globalState"];
+        try {
+            const first = BioViewerPanel.getOrCreate({ extensionUri, globalState }, output);
+            const second = BioViewerPanel.getOrCreate({ extensionUri, globalState }, output);
+            assert.strictEqual(first, second);
+            assert.strictEqual(created, 1);
+            assert.strictEqual(revealed, 1);
+            BioViewerPanel.currentPanel = undefined;
+        } finally {
+            window.createWebviewPanel = original;
+            createdPanels.forEach((panel) => panel.dispose());
+        }
     });
 
     test("The new viewer notification is shown once across panels", async () => {
@@ -153,21 +192,44 @@ suite("BioViewer Panel Lifecycle", () => {
             get: (key: string) => stored.get(key),
             update: async (key: string, value: unknown) => { stored.set(key, value); },
         } as unknown as PanelContext["globalState"];
-        const window = vscode.window as { showInformationMessage: unknown };
+        const window = vscode.window as { showInformationMessage: unknown; createWebviewPanel: unknown };
         const original = window.showInformationMessage;
+        const originalCreate = window.createWebviewPanel;
         let shown = 0;
         window.showInformationMessage = async () => { shown++; return undefined; };
-        const panels: BioViewerPanel[] = [];
+        const createdPanels: vscode.WebviewPanel[] = [];
+        window.createWebviewPanel = () => {
+            const localDisposed = new vscode.EventEmitter<void>();
+            const panel = {
+                title: "test",
+                onDidDispose: localDisposed.event,
+                onDidChangeViewState: changes.event,
+                webview: {
+                    html: "",
+                    cspSource: "https://test.invalid",
+                    asWebviewUri: (uri: vscode.Uri) => uri,
+                    onDidReceiveMessage: messages.event,
+                    postMessage: async () => true,
+                },
+                reveal: () => {},
+                dispose: () => localDisposed.fire(),
+            } as unknown as vscode.WebviewPanel;
+            createdPanels.push(panel);
+            return panel;
+        };
         try {
+            // Each recreation after a close creates a new panel; the intro shows only for the first.
             for (let i = 0; i < 3; i++) {
-                panels.push(BioViewerPanel.create({ extensionUri, globalState }, "intro test", output));
+                const panel = BioViewerPanel.getOrCreate({ extensionUri, globalState }, output);
+                panel.dispose();
             }
             await new Promise((resolve) => setImmediate(resolve));
             assert.strictEqual(shown, 1);
             assert.strictEqual(stored.get("bioviewer.studioIntroShown"), true);
         } finally {
             window.showInformationMessage = original;
-            panels.forEach((panel) => panel.dispose());
+            window.createWebviewPanel = originalCreate;
+            createdPanels.forEach((panel) => panel.dispose());
         }
     });
 });

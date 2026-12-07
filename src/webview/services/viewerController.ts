@@ -8,19 +8,46 @@ type Reporter = (message: WebviewToExtensionMessage) => void;
 /** The loading surface both viewers provide: MolStudio directly, the classic Mol* viewer via an adapter. */
 export type ViewerBackend = Pick<MolStudio, "plugin" | "loadPdb" | "loadAlphaFoldDb" | "loadEmdb" | "loadStructure" | "loadVolume" | "loadMarkers">;
 
-/** Runs extension load requests against the viewer one at a time and settles each with a `loadResult`. */
+/**
+ * Runs extension load requests against one viewer one at a time and settles each with a
+ * `loadResult`. The backend may resolve asynchronously: workspace tabs mount their viewer
+ * after React renders them, and closing the tab rejects with `error` so queued loads fail
+ * loudly instead of hanging.
+ */
 export class ViewerController {
   private readonly queue: LoadMessage[] = [];
   private processing = false;
+  private backend: ViewerBackend | null = null;
+  private backendError: Error | null = null;
 
   constructor(
-    private readonly viewer: ViewerBackend,
+    backend: ViewerBackend | Promise<ViewerBackend>,
     private readonly report: Reporter,
-  ) {}
+    private readonly tabId?: string,
+  ) {
+    if (backend instanceof Promise) {
+      backend.then(
+        (viewer) => {
+          this.backend = viewer;
+          void this.processQueue();
+        },
+        (cause: unknown) => {
+          this.backendError = cause instanceof Error ? cause : new Error(String(cause));
+          void this.processQueue();
+        },
+      );
+    } else {
+      this.backend = backend;
+    }
+  }
 
   enqueue(message: LoadMessage): void {
     this.queue.push(message);
     void this.processQueue();
+  }
+
+  private reportResult(requestId: string, result: { success: true } | { success: false; error: string }): void {
+    this.report({ command: "loadResult", requestId, ...result, ...(this.tabId ? { tabId: this.tabId } : {}) });
   }
 
   private async processQueue(): Promise<void> {
@@ -31,12 +58,24 @@ export class ViewerController {
     try {
       while (this.queue.length > 0) {
         const message = this.queue.shift()!;
+        if (this.backendError) {
+          this.reportResult(message.requestId, {
+            success: false,
+            error: `Failed to load ${messageLabel(message)}: the viewer tab closed before it started (${this.backendError.message})`,
+          });
+          continue;
+        }
+        if (!this.backend) {
+          // The viewer is still mounting; requeue and retry once it resolves.
+          this.queue.unshift(message);
+          return;
+        }
         try {
-          const info = await this.load(message);
+          const info = await this.load(this.backend, message);
           this.report({ command: "info", info });
-          this.report({ command: "loadResult", requestId: message.requestId, success: true });
+          this.reportResult(message.requestId, { success: true });
         } catch (error) {
-          this.report({ command: "loadResult", requestId: message.requestId, success: false, error: getErrorMessage(error) });
+          this.reportResult(message.requestId, { success: false, error: getErrorMessage(error) });
         }
       }
     } finally {
@@ -45,34 +84,34 @@ export class ViewerController {
   }
 
   /** Loads one request and returns the log line for the extension. */
-  private async load(message: LoadMessage): Promise<string> {
+  private async load(viewer: ViewerBackend, message: LoadMessage): Promise<string> {
     switch (message.command) {
       case "loadPdb":
-        await this.withContext(`PDB ${message.accession}`, () => this.viewer.loadPdb(message.accession));
+        await this.withContext(`PDB ${message.accession}`, () => viewer.loadPdb(message.accession));
         return `Loaded PDB: ${message.accession}`;
       case "loadAlphaFoldDb":
-        await this.withContext(`AlphaFoldDB ${message.accession}`, () => this.viewer.loadAlphaFoldDb(message.accession));
+        await this.withContext(`AlphaFoldDB ${message.accession}`, () => viewer.loadAlphaFoldDb(message.accession));
         return `Loaded AlphaFoldDB: ${message.accession}`;
       case "loadEmdb":
-        await this.withContext(`EMDB ${message.accession}`, () => this.viewer.loadEmdb(message.accession));
+        await this.withContext(`EMDB ${message.accession}`, () => viewer.loadEmdb(message.accession));
         return `Loaded EMDB: ${message.accession}`;
       case "loadStructure": {
         // Every structure format BioViewer opens is text; Mol* would read bytes as BinaryCIF.
         const data = await this.decodeText(message);
         await this.withContext(`structure ${message.label}`, () =>
-          this.viewer.loadStructure({ data, label: message.label, format: message.format as StructureFormat }),
+          viewer.loadStructure({ data, label: message.label, format: message.format as StructureFormat }),
         );
         return `Loaded structure: ${message.label}`;
       }
       case "loadVolume": {
         const data = await this.decode(message);
         await this.withContext(`volume ${message.label}`, () =>
-          this.viewer.loadVolume({ data, label: message.label, format: message.format as VolumeFormat }),
+          viewer.loadVolume({ data, label: message.label, format: message.format as VolumeFormat }),
         );
         return `Loaded volume: ${message.label}`;
       }
       case "loadMarkers":
-        return this.withContext(`markers ${message.label}`, () => this.loadMarkers(message));
+        return this.withContext(`markers ${message.label}`, () => this.loadMarkers(viewer, message));
     }
   }
 
@@ -99,13 +138,17 @@ export class ViewerController {
   }
 
   /** Loads each marker_set of a CMM file as its own object, so sets show, hide and restyle separately. */
-  private async loadMarkers(message: FileLoad): Promise<string> {
+  private async loadMarkers(viewer: ViewerBackend, message: FileLoad): Promise<string> {
     const markerSets = parseCmmMarkerSets(await this.decodeText(message), message.label);
     for (const markerSet of markerSets) {
-      await this.viewer.loadMarkers(markerSet);
+      await viewer.loadMarkers(markerSet);
     }
     return `Loaded markers: ${message.label} (${describeMarkerSets(markerSets)})`;
   }
+}
+
+function messageLabel(message: LoadMessage): string {
+  return "label" in message ? message.label : message.accession;
 }
 
 function describeMarkerSets(markerSets: MarkerSet[]): string {

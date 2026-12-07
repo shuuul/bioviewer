@@ -32,13 +32,18 @@ export function configuredViewer(): ViewerKind {
 }
 
 /**
- * One BioViewer webview tab: creates the panel, waits for its viewer to start, and sends it
- * load requests whose completion the viewer reports back. `currentPanel` tracks the most
- * recently active tab for the "add to current tab" commands.
+ * The BioViewer webview panel: waits for its viewer to start, and sends it load requests whose
+ * completion the viewer reports back. There is one panel per viewer kind; the studio viewer
+ * organizes what used to be separate VS Code tabs as its own workspace tabs, so "open" commands
+ * reuse the panel instead of spawning editor tabs. `currentPanel` tracks the most recently
+ * active one for the "add to current tab" commands.
  */
 export class BioViewerPanel {
-  /** The currently active BioViewer panel */
+  /** The most recently active BioViewer panel */
   public static currentPanel: BioViewerPanel | undefined;
+
+  /** One open panel per viewer kind, reused by every command. */
+  private static readonly _byViewer = new Map<ViewerKind, BioViewerPanel>();
 
   /** The underlying VS Code webview panel */
   private readonly _panel: vscode.WebviewPanel;
@@ -99,7 +104,11 @@ export class BioViewerPanel {
    * @param panel - The VS Code webview panel
    * @param context - Extension files and persisted settings
    */
-  private constructor(panel: vscode.WebviewPanel, context: PanelContext, viewer: ViewerKind) {
+  private constructor(
+    panel: vscode.WebviewPanel,
+    context: PanelContext,
+    private readonly _viewer: ViewerKind,
+  ) {
     const startTime = Date.now();
     BioViewerPanel._outputChannel.appendLine(
       `initializing panel: ${panel.title}`,
@@ -142,7 +151,7 @@ export class BioViewerPanel {
         this._panel.webview.html = this._getWebviewContent(
           this._panel.webview,
           context.extensionUri,
-          viewer,
+          this._viewer,
         );
         BioViewerPanel._outputChannel.appendLine(
           `panel initialized in ${Date.now() - startTime}ms`,
@@ -228,7 +237,7 @@ export class BioViewerPanel {
             break;
 
           case "openFiles":
-            void vscode.commands.executeCommand("bioviewer.addFiles");
+            void vscode.commands.executeCommand("bioviewer.addFiles", undefined, undefined, rawMessage.tabId);
             break;
         }
       },
@@ -322,17 +331,20 @@ export class BioViewerPanel {
   }
 
   /**
-   * Creates a new BioViewer panel instance
-   * @param context - Extension files and persisted settings
-   * @param title - The title for the panel (default: "BioViewer")
-   * @param outputChannel - The output channel for logging
-   * @returns New BioViewerPanel instance
+   * Returns the open panel for the configured viewer, creating it on first use.
+   * The panel organizes further "opens" as its own tabs, so commands reuse it.
    */
-  public static create(
+  public static getOrCreate(
     context: PanelContext,
-    title: string = "BioViewer",
     outputChannel: vscode.OutputChannel,
   ): BioViewerPanel {
+    const viewer = configuredViewer();
+    const existing = BioViewerPanel._byViewer.get(viewer);
+    if (existing && !existing._isDisposed) {
+      existing._panel.reveal();
+      BioViewerPanel.currentPanel = existing;
+      return existing;
+    }
     const startTime = Date.now();
     BioViewerPanel._outputChannel = outputChannel;
 
@@ -340,10 +352,7 @@ export class BioViewerPanel {
     const column =
       vscode.window.activeTextEditor?.viewColumn || vscode.ViewColumn.One;
 
-    const viewer = configuredViewer();
-
-    // Create the webview panel with appropriate options
-    const panel = vscode.window.createWebviewPanel("BioViewer", title, column, {
+    const panel = vscode.window.createWebviewPanel("BioViewer", "BioViewer", column, {
       enableScripts: true,
       retainContextWhenHidden: true,
       localResourceRoots: [
@@ -359,6 +368,7 @@ export class BioViewerPanel {
       throw error;
     }
     BioViewerPanel._panels.add(instance);
+    BioViewerPanel._byViewer.set(viewer, instance);
     BioViewerPanel.currentPanel = instance;
     BioViewerPanel._outputChannel.appendLine(
       `${viewer} panel created in ${Date.now() - startTime}ms`,
@@ -442,6 +452,9 @@ export class BioViewerPanel {
     }
     this._pendingLoads.clear();
     BioViewerPanel._panels.delete(this);
+    if (BioViewerPanel._byViewer.get(this._viewer) === this) {
+      BioViewerPanel._byViewer.delete(this._viewer);
+    }
 
     // Clear the current panel reference if this is the current panel
     if (BioViewerPanel.currentPanel === this) {
@@ -514,9 +527,24 @@ export class BioViewerPanel {
         const config: WebviewConfig = {
           settings: this._readSettings(),
           displayLanguage: vscode.env.language,
-          surfaceEngine: {
-            wasmUrl: asset("molstudio", "molstudio-wasm-engine.wasm"),
-            workerUrl: asset("webview", "molstudio-worker.js"),
+          engines: {
+            surface: {
+              wasmUrl: asset("molstudio", "molstudio-wasm-engine.wasm"),
+              workerUrl: asset("webview", "molstudio-worker.js"),
+            },
+            metrics: {
+              wasmUrl: asset("molstudio", "molstudio-metrics.wasm"),
+              workerUrl: asset("webview", "molstudio-metrics-worker.js"),
+            },
+            vesper: {
+              wasmUrl: asset("molstudio", "molstudio-vesper.wasm"),
+              workerUrl: asset("webview", "molstudio-vesper-worker.js"),
+              cpuWorkerUrl: asset("webview", "molstudio-vesper-cpu-worker.js"),
+            },
+            trajectory: {
+              wasmUrl: asset("molstudio", "molstudio-trajectory.wasm"),
+              workerUrl: asset("webview", "molstudio-trajectory-worker.js"),
+            },
           },
         };
         values.appCssUri = asset("webview", "app.css");

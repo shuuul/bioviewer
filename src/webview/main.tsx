@@ -4,7 +4,7 @@ import { getErrorMessage } from "../shared/errors";
 import { isWebviewConfig, type WebviewConfig } from "../shared/webviewProtocol";
 import { App } from "./App";
 import { ExtensionBridge } from "./services/extensionBridge";
-import { loadSurfaceEngineAssets } from "./services/studioSurfaceEngine";
+import { loadEngineAssets } from "./services/studioEngines";
 import "./styles.css";
 
 function readConfig(root: HTMLElement): WebviewConfig {
@@ -14,7 +14,7 @@ function readConfig(root: HTMLElement): WebviewConfig {
   }
   const value: unknown = JSON.parse(rawConfig);
   if (!isWebviewConfig(value)) {
-    throw new Error("The webview config is missing its settings or surface engine assets.");
+    throw new Error("The webview config is missing its settings or engine assets.");
   }
   return value;
 }
@@ -27,8 +27,8 @@ async function start(): Promise<void> {
     throw new Error("The webview root element is missing.");
   }
   const config = readConfig(rootElement);
-  const surfaceEngine = await loadSurfaceEngineAssets(config.surfaceEngine);
-  createRoot(rootElement).render(<App config={config} bridge={bridge} surfaceEngine={surfaceEngine} />);
+  const engines = await loadEngineAssets(config.engines);
+  createRoot(rootElement).render(<App config={config} bridge={bridge} engines={engines} />);
 }
 
 start().catch((error: unknown) => {

@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## Unreleased
 
+- feat: the studio viewer now organizes structures in its own workspace tabs inside a single BioViewer panel: `Open Files`/`Open Folder`/database loads open a new viewer tab (titled after the files or accession) instead of spawning a VS Code editor tab per open, `Add Files`/`Add Folder` load into the active viewer tab, and tabs can be renamed, closed, and compared side-by-side in a camera-synced Split View. The classic Mol* viewer is unchanged.
+- feat: update MolStudio to 0.3.1, adding structure superposition (US-align, TM-align, sequence-guided), FlashVESPER fit-to-map and map simulation, validation metrics (pLDDT/PAE confidence, cryo-EM Q-score/CC/FSC, lDDT/DockQ comparison, MolProbity stereochemistry), MD trajectory loading and playback with RMSD/RMSF/Rg analysis, animation export (MP4/WebM/PNG sequences), live viewport styles, and adjustable render settings and camera motion. Their wasm engines and workers are bundled with the extension and load lazily.
+- fix: the studio viewer's own file picker now adds files to the workspace tab it was invoked in instead of whichever tab was active.
+- test: unit-test workspace tab routing (initial-tab reuse, batch grouping, per-tab serial loading, closed-tab failures) with vitest, and panel singleton reuse with vscode-test.
+
 ## [0.5.5](https://github.com/shuuul/bioviewer/compare/v0.5.4...v0.5.5) (2026-11-10)
 
 - feat: update MolStudio to 0.1.9. Failed structure and volume loads now reject after removing their partial data instead of leaving it behind, and a malformed map reports that its data could not be parsed instead of opening nothing. Loading markers can no longer be affected by later changes to the parsed file content, invalid opacity and isolevel input is rejected, the spin animation no longer throws, and image exports run one at a time.

@@ -9,7 +9,7 @@ import {
   getFileConfig,
   isSupportedFileName,
 } from "./fileTypes";
-import type { FileLoad } from "../shared/webviewProtocol";
+import type { FileLoad, LoadTarget } from "../shared/webviewProtocol";
 import type { FileCommandArg } from "./types";
 
 function resolveCommandFiles(
@@ -111,7 +111,14 @@ function getOrCreateCurrentPanel(
     return panel;
   }
   outputChannel.appendLine("no open panel, creating one");
-  return BioViewerPanel.create(context, "BioViewer", outputChannel);
+  return BioViewerPanel.getOrCreate(context, outputChannel);
+}
+
+let nextBatchId = 0;
+
+/** Every load in one command invocation shares a batch so the viewer keeps them in one tab. */
+function newBatchId(): string {
+  return `batch-${++nextBatchId}`;
 }
 
 /** Remote sessions gzip uncompressed files above this size before sending them to the local viewer. */
@@ -150,6 +157,7 @@ async function loadFiles(
   panel: BioViewerPanel,
   files: vscode.Uri[],
   outputChannel: vscode.OutputChannel,
+  target: LoadTarget,
 ): Promise<void> {
   await panel.waitForReady();
   const failures: string[] = [];
@@ -172,7 +180,7 @@ async function loadFiles(
         }
         progress.report({ message: files.length > 1 ? `loading ${fileName} (${index + 1}/${files.length})` : `loading ${fileName}` });
         try {
-          await panel.loadContent(await current);
+          await panel.loadContent({ ...(await current), target });
           outputChannel.appendLine(`file loaded: ${fileName}`);
         } catch (error) {
           const message = `${fileName}: ${getErrorMessage(error)}`;
@@ -208,19 +216,23 @@ export async function openFiles(
     return;
   }
 
-  const fileNames = filesToOpen.map((file) => path.basename(file.fsPath));
-  const title =
-    fileNames.length > 3
-      ? `BioViewer - ${fileNames.slice(0, 2).join(", ")} and ${fileNames.length - 2} more`
-      : `BioViewer - ${fileNames.join(", ")}`;
+  const panel = BioViewerPanel.getOrCreate(context, outputChannel);
+  await loadFiles(panel, filesToOpen, outputChannel, {
+    mode: "new",
+    batchId: newBatchId(),
+    tabTitle: tabTitle(filesToOpen),
+  });
+}
 
-  const panel = BioViewerPanel.create(
-    context,
-    title,
-    outputChannel,
-  );
-
-  await loadFiles(panel, filesToOpen, outputChannel);
+/** A workspace tab title for a batch of files: the file name, or the first names when several load together. */
+function tabTitle(files: vscode.Uri[]): string {
+  const names = files.map((file) => path.basename(file.fsPath));
+  if (names.length === 1) {
+    return names[0];
+  }
+  return names.length > 3
+    ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`
+    : names.join(", ");
 }
 
 export async function openFolder(
@@ -238,12 +250,13 @@ export async function openFolder(
     return;
   }
 
-  const panel = BioViewerPanel.create(
-    context,
-    `BioViewer - ${path.basename(folderUri.fsPath)} (${files.length} files)`,
-    outputChannel,
-  );
-  await loadFiles(panel, files, outputChannel);
+  const panel = BioViewerPanel.getOrCreate(context, outputChannel);
+  const folderName = path.basename(folderUri.fsPath);
+  await loadFiles(panel, files, outputChannel, {
+    mode: "new",
+    batchId: newBatchId(),
+    tabTitle: `${folderName} (${files.length} files)`,
+  });
 }
 
 export async function addFiles(
@@ -251,6 +264,7 @@ export async function addFiles(
   outputChannel: vscode.OutputChannel,
   fileArg?: FileCommandArg,
   selectedFiles?: vscode.Uri[],
+  tabId?: string,
 ): Promise<void> {
   const resolvedFiles = resolveCommandFiles(fileArg, selectedFiles);
   const filesToAdd =
@@ -262,7 +276,8 @@ export async function addFiles(
   }
 
   const panel = getOrCreateCurrentPanel(context, outputChannel);
-  await loadFiles(panel, filesToAdd, outputChannel);
+  const target: LoadTarget = tabId ? { mode: "tab", tabId } : { mode: "current" };
+  await loadFiles(panel, filesToAdd, outputChannel, target);
 }
 
 export async function addFolderToCurrentPanel(
@@ -281,5 +296,5 @@ export async function addFolderToCurrentPanel(
   }
 
   const panel = getOrCreateCurrentPanel(context, outputChannel);
-  await loadFiles(panel, files, outputChannel);
+  await loadFiles(panel, files, outputChannel, { mode: "current" });
 }
