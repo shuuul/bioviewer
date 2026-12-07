@@ -20,6 +20,7 @@ export type PanelContext = Pick<vscode.ExtensionContext, "extensionUri" | "globa
 const SETTINGS_KEY = "bioviewer.viewerSettings";
 const DEFAULT_SETTINGS: ViewerSettings = { customColors: [], locale: null };
 const STUDIO_INTRO_KEY = "bioviewer.studioIntroShown";
+const CLASSIC_DEPRECATION_KEY = "bioviewer.classicDeprecationShown";
 
 /** `studio` is the MolStudio interface; `classic` is Mol*'s own viewer app. */
 export type ViewerKind = "studio" | "classic";
@@ -409,7 +410,23 @@ export class BioViewerPanel {
     if (viewer === "studio" && !context.globalState.get<boolean>(STUDIO_INTRO_KEY)) {
       void BioViewerPanel._introduceStudio(context.globalState);
     }
+    if (viewer === "classic" && !context.globalState.get<boolean>(CLASSIC_DEPRECATION_KEY)) {
+      void BioViewerPanel._warnClassicDeprecation(context.globalState);
+    }
     return instance;
+  }
+
+  /** Warns classic-viewer users once that the classic viewer is going away. */
+  private static async _warnClassicDeprecation(globalState: vscode.Memento): Promise<void> {
+    await globalState.update(CLASSIC_DEPRECATION_KEY, true);
+    const openSettings = "Open Settings";
+    const choice = await vscode.window.showWarningMessage(
+      "The classic Mol* viewer is deprecated and will be removed in a future BioViewer release. New features (workspace tabs, superposition, fitting, validation metrics, trajectories) are studio-viewer only. Consider switching the BioViewer: Viewer setting back to studio.",
+      openSettings,
+    );
+    if (choice === openSettings) {
+      await vscode.commands.executeCommand("workbench.action.openSettings", "bioviewer.viewer");
+    }
   }
 
   /** Tells first-time users about the new viewer and how to return to the classic Mol* one. */

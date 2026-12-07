@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file. See [commit
 
 ## Unreleased
 
+- feat: deprecate the classic Mol* viewer: it will be removed in a future release, its setting now says so, users who open it see a one-time warning pointing at the studio viewer, and the README documents the deprecation.
+
 - feat: the studio viewer now organizes structures in its own workspace tabs inside a single BioViewer panel: `Open Files`/`Open Folder`/database loads open a new viewer tab (titled after the files or accession) instead of spawning a VS Code editor tab per open, `Add Files`/`Add Folder` load into the active viewer tab, and tabs can be renamed, closed, and compared side-by-side in a camera-synced Split View. Repeated classic-viewer opens now also reuse one panel and load into its existing scene.
 - feat: objects can be moved or duplicated across viewer tabs from the objects panel's context menu (MolStudio 0.3.2).
 - fix: loads that are in flight or queued when their viewer tab is closed now fail loudly instead of completing into a disposed viewer or hanging until timeout, and the rest of a batch whose tab was closed fails instead of silently reopening a replacement tab.

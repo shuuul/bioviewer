@@ -15,7 +15,7 @@ A powerful Visual Studio Code extension for visualizing biological structures an
 - **🗂️ Workspace Tabs**: Everything opens in one BioViewer panel; files, folders and database entries become viewer tabs you can rename, close, and compare side-by-side in a camera-synced Split View. Objects can be moved or duplicated across tabs from the objects panel's context menu, and closing a tab fails its in-flight and queued loads loudly instead of leaving them hanging
 - **🧬 Structure Analysis**: Superpose structures (US-align, TM-align, sequence-guided), fit models into cryo-EM maps with FlashVESPER, simulate density maps, and evaluate validation metrics — prediction confidence (pLDDT/PAE), map–model fit (Q-score, CC, FSC), structure comparison (lDDT, DockQ), and stereochemistry (clashscore, Ramachandran)
 - **🎞️ Trajectories and Animations**: Load MD trajectories with interactive RMSD/RMSF/Rg plots, play multi-frame structures, and export turntable animations as MP4, WebM, or PNG sequences — saved through the VS Code save dialog like images
-- **🔁 Classic Mol* Viewer**: Switch back to Mol*'s full plugin interface with the `bioviewer.viewer` setting; it also follows the VS Code light/dark theme
+- **🔁 Classic Mol* Viewer** *(deprecated)*: Mol*'s full plugin interface remains available with the `bioviewer.viewer` setting for now, but it is deprecated and will be removed in a future release — new features are studio-viewer only
 - **🖼️ Publication Image Export**: Export PNG, TIFF, or JPEG at a chosen physical size and PPI, saved through the VS Code save dialog
 - **🗺️ Electron Microscopy Maps**: Full support for MRC, MAP, and CCP4 volume files with proper visualization
 - **🌐 Remote SSH Ready**: Files are sent to the viewer as raw bytes, and `.gz` files stay compressed until the viewer unpacks them
@@ -55,7 +55,7 @@ All structures open in one BioViewer panel. The studio viewer organizes them in 
 
 | Setting | Values | Description |
 |---------|--------|-------------|
-| `bioviewer.viewer` | `studio` (default), `classic` | `studio` is the focused objects-and-display interface with workspace tabs; `classic` is Mol*'s own viewer with its full control panels. Applies to panels opened after the change. |
+| `bioviewer.viewer` | `studio` (default), `classic` | `studio` is the focused objects-and-display interface with workspace tabs; `classic` is Mol*'s own viewer with its full control panels — **deprecated, it will be removed in a future release**. Applies to panels opened after the change. |
 
 ### Supported Formats
 

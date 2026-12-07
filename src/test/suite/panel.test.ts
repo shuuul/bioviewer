@@ -186,6 +186,56 @@ suite("BioViewer Panel Lifecycle", () => {
         }
     });
 
+    test("The classic viewer deprecation warning is shown once", async () => {
+        const stored = new Map<string, unknown>();
+        const globalState = {
+            get: (key: string) => stored.get(key),
+            update: async (key: string, value: unknown) => { stored.set(key, value); },
+        } as unknown as PanelContext["globalState"];
+        const window = vscode.window as { showWarningMessage: unknown; createWebviewPanel: unknown };
+        const originalWarn = window.showWarningMessage;
+        const originalCreate = window.createWebviewPanel;
+        let shown = 0;
+        window.showWarningMessage = async () => { shown++; return undefined; };
+        const createdPanels: vscode.WebviewPanel[] = [];
+        window.createWebviewPanel = () => {
+            const localDisposed = new vscode.EventEmitter<void>();
+            const panel = {
+                title: "test",
+                onDidDispose: localDisposed.event,
+                onDidChangeViewState: changes.event,
+                webview: {
+                    html: "",
+                    cspSource: "https://test.invalid",
+                    asWebviewUri: (uri: vscode.Uri) => uri,
+                    onDidReceiveMessage: messages.event,
+                    postMessage: async () => true,
+                },
+                reveal: () => {},
+                dispose: () => localDisposed.fire(),
+            } as unknown as vscode.WebviewPanel;
+            createdPanels.push(panel);
+            return panel;
+        };
+        const config = vscode.workspace.getConfiguration("bioviewer");
+        const previous = config.get<string>("viewer");
+        await config.update("viewer", "classic", vscode.ConfigurationTarget.Global);
+        try {
+            for (let i = 0; i < 3; i++) {
+                const panel = BioViewerPanel.getOrCreate({ extensionUri, globalState }, output);
+                panel.dispose();
+            }
+            await new Promise((resolve) => setImmediate(resolve));
+            assert.strictEqual(shown, 1);
+            assert.strictEqual(stored.get("bioviewer.classicDeprecationShown"), true);
+        } finally {
+            await config.update("viewer", previous, vscode.ConfigurationTarget.Global);
+            window.showWarningMessage = originalWarn;
+            window.createWebviewPanel = originalCreate;
+            createdPanels.forEach((panel) => panel.dispose());
+        }
+    });
+
     test("The new viewer notification is shown once across panels", async () => {
         const stored = new Map<string, unknown>();
         const globalState = {

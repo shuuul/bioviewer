@@ -74,7 +74,7 @@
           ],
           "enumDescriptions": [
             "The redesigned viewer: an objects list and a display panel for the selected object.",
-            "The classic Mol* viewer with its full plugin interface."
+            "The classic Mol* viewer with its full plugin interface. Deprecated: it will be removed in a future release."
           ],
           "default": "studio",
           "markdownDescription": "Viewer interface for BioViewer tabs. Applies to tabs opened after the change."
