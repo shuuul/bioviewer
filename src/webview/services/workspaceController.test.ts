@@ -216,3 +216,52 @@ describe("WorkspaceController", () => {
     expect(controller.tabIdOf(null)).toBeUndefined();
   });
 });
+
+describe("WorkspaceController tab closing", () => {
+  it("fails later loads for a closed tab instead of reviving it", async () => {
+    const messages: WebviewToExtensionMessage[] = [];
+    const controller = new WorkspaceController((message) => messages.push(message));
+    const { handle, added } = makeWorkspace();
+    controller.mount(handle, { id: "tab-1", title: "Tab 1" }, makeBackend(undefined, [{}]) as unknown as MolStudio);
+    controller.enqueue(load({ mode: "new", batchId: "b1", tabTitle: "x.cif" }));
+    await vi.waitFor(() => expect(added).toHaveLength(1));
+    added[0].resolve(makeBackend() as unknown as MolStudio);
+    await vi.waitFor(() => expect(results(messages)).toHaveLength(1));
+    expect(results(messages)[0]).toMatchObject({ success: true, tabId: "tab-new-1" });
+
+    // The user closes that tab: the rest of the batch must fail, not reopen a replacement.
+    controller.handleTabClosed({ id: "tab-new-1", title: "x.cif" });
+    controller.enqueue(load({ mode: "new", batchId: "b1", tabTitle: "x.cif" }, "late.cif"));
+    await vi.waitFor(() => expect(results(messages)).toHaveLength(2));
+    expect(results(messages)[1]).toMatchObject({ success: false, tabId: "tab-new-1" });
+    expect((results(messages)[1] as { error: string }).error).toContain("closed");
+    expect(added).toHaveLength(1);
+  });
+
+  it("fails tab-targeted loads after the tab closes and forgets the viewer", async () => {
+    const messages: WebviewToExtensionMessage[] = [];
+    const controller = new WorkspaceController((message) => messages.push(message));
+    const { handle } = makeWorkspace();
+    const studio = makeBackend() as unknown as MolStudio;
+    controller.mount(handle, { id: "tab-1", title: "Tab 1" }, studio);
+    controller.handleTabReady({ id: "tab-x", title: "X" }, makeBackend() as unknown as MolStudio);
+    controller.handleTabClosed({ id: "tab-x", title: "X" });
+    controller.enqueue(load({ mode: "tab", tabId: "tab-x" }));
+    await vi.waitFor(() => expect(results(messages)).toHaveLength(1));
+    expect(results(messages)[0]).toMatchObject({ success: false });
+  });
+
+  it("a new batch after closing opens a fresh tab", async () => {
+    const messages: WebviewToExtensionMessage[] = [];
+    const controller = new WorkspaceController((message) => messages.push(message));
+    const { handle, added } = makeWorkspace();
+    controller.mount(handle, { id: "tab-1", title: "Tab 1" }, makeBackend(undefined, [{}]) as unknown as MolStudio);
+    controller.enqueue(load({ mode: "new", batchId: "b1", tabTitle: "x.cif" }));
+    await vi.waitFor(() => expect(added).toHaveLength(1));
+    added[0].resolve(makeBackend() as unknown as MolStudio);
+    controller.handleTabClosed({ id: "tab-new-1", title: "x.cif" });
+    controller.enqueue(load({ mode: "new", batchId: "b2", tabTitle: "y.cif" }));
+    await vi.waitFor(() => expect(added).toHaveLength(2));
+    expect(added[1].spec?.title).toBe("y.cif");
+  });
+});

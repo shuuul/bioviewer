@@ -60,6 +60,18 @@ export class WorkspaceController {
     }
   }
 
+  /**
+   * Drops everything tied to a closed tab. In-flight loads then fail loudly when the disposed
+   * viewer rejects them (MolStudio throws once disposed) instead of completing invisibly, and
+   * later messages for the tab fail as unknown instead of reviving a dead queue.
+   */
+  handleTabClosed(tab: WorkspaceTabSpec): void {
+    this.studios.delete(tab.id);
+    this.controllers.delete(tab.id);
+    // Batch bindings intentionally survive: the rest of a batch whose tab the user closed
+    // must fail instead of silently reopening a replacement tab.
+  }
+
   /** The id of the tab a viewer instance belongs to, for actions the viewer itself initiates. */
   tabIdOf(studio: MolStudio | null): string | undefined {
     if (!studio) {

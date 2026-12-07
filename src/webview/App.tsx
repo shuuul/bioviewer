@@ -66,6 +66,7 @@ export function App({
         postToExtension({ command: "openFiles", ...(tabId ? { tabId } : {}) });
       }}
       onTabReady={onTabReady}
+      onTabClosed={(tab) => controller.handleTabClosed(tab)}
       onActiveStudioChange={(_studio, tab) => controller.handleActiveTab(tab)}
       onError={(error) => bridge.reportError(error)}
       saveFile={bridge.saveFile}

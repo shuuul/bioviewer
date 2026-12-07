@@ -149,8 +149,8 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@molstudio/core": "^0.3.1",
-    "@molstudio/react": "^0.3.1",
+    "@molstudio/core": "^0.3.2",
+    "@molstudio/react": "^0.3.2",
     "molstar": "^5.13.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
