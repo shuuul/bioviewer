@@ -19,6 +19,8 @@ export class ViewerController {
   private processing = false;
   private backend: ViewerBackend | null = null;
   private backendError: Error | null = null;
+  private disposed = false;
+  private running: { requestId: string; label: string } | null = null;
 
   constructor(
     backend: ViewerBackend | Promise<ViewerBackend>,
@@ -46,6 +48,28 @@ export class ViewerController {
     void this.processQueue();
   }
 
+  /**
+   * Fails everything still owed to this controller: queued requests settle immediately and
+   * the request in flight is reported as failed without waiting for its promise — the viewer
+   * is gone, so whatever the promise eventually returns can no longer be observed. A stalled
+   * backend (e.g. a network fetch with no abort signal) must not hold the host command open.
+   */
+  dispose(): void {
+    if (this.disposed) {
+      return;
+    }
+    this.disposed = true;
+    const error = "the viewer tab was closed";
+    if (this.running) {
+      this.reportResult(this.running.requestId, { success: false, error: `Failed to load ${this.running.label}: ${error}` });
+      this.running = null;
+    }
+    while (this.queue.length > 0) {
+      const message = this.queue.shift()!;
+      this.reportResult(message.requestId, { success: false, error: `Failed to load ${messageLabel(message)}: ${error}` });
+    }
+  }
+
   private reportResult(requestId: string, result: { success: true } | { success: false; error: string }): void {
     this.report({ command: "loadResult", requestId, ...result, ...(this.tabId ? { tabId: this.tabId } : {}) });
   }
@@ -58,6 +82,10 @@ export class ViewerController {
     try {
       while (this.queue.length > 0) {
         const message = this.queue.shift()!;
+        if (this.disposed) {
+          // dispose() already reported everything still queued; nothing left to do.
+          return;
+        }
         if (this.backendError) {
           this.reportResult(message.requestId, {
             success: false,
@@ -70,12 +98,23 @@ export class ViewerController {
           this.queue.unshift(message);
           return;
         }
+        const label = messageLabel(message);
+        this.running = { requestId: message.requestId, label };
         try {
           const info = await this.load(this.backend, message);
+          if (this.disposed) {
+            // dispose() already reported this request; the viewer's result arrived too late.
+            return;
+          }
           this.report({ command: "info", info });
           this.reportResult(message.requestId, { success: true });
         } catch (error) {
+          if (this.disposed) {
+            return;
+          }
           this.reportResult(message.requestId, { success: false, error: getErrorMessage(error) });
+        } finally {
+          this.running = null;
         }
       }
     } finally {

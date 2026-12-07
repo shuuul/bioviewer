@@ -63,6 +63,10 @@ export class BioViewerPanel {
   private _resolveReady: (() => void) | undefined;
   private _rejectReady: ((error: Error) => void) | undefined;
   private static readonly _panels = new Set<BioViewerPanel>();
+  private static _nextPanelKey = 0;
+
+  /** Uniquely identifies this panel, so actions it initiates find it again after a dialog. */
+  private readonly _key = `panel-${++BioViewerPanel._nextPanelKey}`;
   private _nextRequestId = 0;
   private readonly _pendingLoads = new Map<string, {
     resolve: () => void;
@@ -205,13 +209,16 @@ export class BioViewerPanel {
             break;
 
           case "startupFailed":
-            BioViewerPanel._outputChannel.appendLine(`Error: viewer failed to start - ${rawMessage.error}`);
-            this._rejectReady?.(new Error(`The viewer failed to start: ${rawMessage.error}`));
-            this._rejectReady = undefined;
-            this._resolveReady = undefined;
+            this._failStartup(rawMessage.error);
             break;
 
           case "error":
+            // Errors can only be non-fatal once a viewer is up; before `ready` every error
+            // comes from the startup path, so it fails the panel instead of timing out.
+            if (!this._isReady) {
+              this._failStartup(rawMessage.error);
+              break;
+            }
             BioViewerPanel._outputChannel.appendLine(
               `Error from webview: ${rawMessage.error}`,
             );
@@ -239,7 +246,7 @@ export class BioViewerPanel {
             break;
 
           case "openFiles":
-            void vscode.commands.executeCommand("bioviewer.addFiles", undefined, undefined, rawMessage.tabId);
+            void vscode.commands.executeCommand("bioviewer.addFiles", undefined, undefined, rawMessage.tabId, this._key);
             break;
         }
       },
@@ -338,6 +345,28 @@ export class BioViewerPanel {
    * Returns the open panel for the configured viewer, creating it on first use.
    * The panel organizes further "opens" as its own tabs, so commands reuse it.
    */
+  /** The panel an action originated from, by the key it embedded in its command arguments. */
+  public static forKey(key: string): BioViewerPanel | undefined {
+    for (const panel of BioViewerPanel._panels) {
+      if (panel._key === key && !panel._isDisposed) {
+        return panel;
+      }
+    }
+    return undefined;
+  }
+
+  /** Fails readiness and removes the broken panel, so the next command starts a fresh one. */
+  private _failStartup(error: string): void {
+    BioViewerPanel._outputChannel.appendLine(`Error: viewer failed to start - ${error}`);
+    this._rejectReady?.(new Error(`The viewer failed to start: ${error}`));
+    this._rejectReady = undefined;
+    this._resolveReady = undefined;
+    if (BioViewerPanel._byViewer.get(this._viewer) === this) {
+      BioViewerPanel._byViewer.delete(this._viewer);
+    }
+    this.dispose();
+  }
+
   public static getOrCreate(
     context: PanelContext,
     outputChannel: vscode.OutputChannel,

@@ -19,8 +19,8 @@ export interface FileLoad {
  */
 export type LoadTarget =
   | { mode: "new"; batchId: string; tabTitle: string }
-  | { mode: "current" }
-  | { mode: "tab"; tabId: string };
+  | { mode: "current"; batchId?: string }
+  | { mode: "tab"; tabId: string; batchId?: string };
 
 export type LoadPayload =
   | { command: DatabaseCommand; accession: string; target: LoadTarget }
@@ -149,13 +149,14 @@ function isLoadTarget(value: unknown): value is LoadTarget {
   if (!isRecord(value) || typeof value.mode !== "string") {
     return false;
   }
+  const optionalBatchId = value.batchId === undefined || typeof value.batchId === "string";
   switch (value.mode) {
     case "new":
       return hasString(value, "batchId") && hasString(value, "tabTitle");
     case "current":
-      return true;
+      return optionalBatchId;
     case "tab":
-      return hasString(value, "tabId");
+      return hasString(value, "tabId") && optionalBatchId;
     default:
       return false;
   }

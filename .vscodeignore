@@ -26,6 +26,9 @@ CONTRIBUTING.md
 # Source maps (large, not needed at runtime)
 dist/**/*.map
 
+# Test-only harness bundle, never loaded by the production webview
+dist/webview/harness.js
+
 # Repository-only content
 .claude/**
 bench/**

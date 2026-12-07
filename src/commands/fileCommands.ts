@@ -273,6 +273,7 @@ export async function addFiles(
   fileArg?: FileCommandArg,
   selectedFiles?: vscode.Uri[],
   tabId?: string,
+  panelKey?: string,
 ): Promise<void> {
   const resolvedFiles = resolveCommandFiles(fileArg, selectedFiles);
   const filesToAdd =
@@ -283,8 +284,14 @@ export async function addFiles(
     return;
   }
 
-  const panel = getOrCreateCurrentPanel(context, outputChannel);
-  const target: LoadTarget = tabId ? { mode: "tab", tabId } : { mode: "current" };
+  // Loads the viewer itself initiates carry the panel that owns the tab: the dialog takes
+  // time, and the user may have focused another panel by the time it resolves.
+  const keyedPanel = panelKey ? BioViewerPanel.forKey(panelKey) : undefined;
+  const panel = keyedPanel ?? getOrCreateCurrentPanel(context, outputChannel);
+  // Every file of one command shares a batch so the whole batch lands in one tab even when
+  // the user switches focus or closes the tab while the first file is still loading.
+  const batchId = newBatchId();
+  const target: LoadTarget = tabId ? { mode: "tab", tabId, batchId } : { mode: "current", batchId };
   await loadFiles(panel, filesToAdd, outputChannel, target);
 }
 
@@ -304,5 +311,5 @@ export async function addFolderToCurrentPanel(
   }
 
   const panel = getOrCreateCurrentPanel(context, outputChannel);
-  await loadFiles(panel, files, outputChannel, { mode: "current" });
+  await loadFiles(panel, files, outputChannel, { mode: "current", batchId: newBatchId() });
 }

@@ -96,6 +96,7 @@ window.bioviewerHarness.run(${JSON.stringify(engines)}).then((result) => {
             // Comparison: the same helix shifted by 0.4 A superposes nearly perfectly.
             assert.strictEqual(checks.comparison?.aligned, 12);
             assert.ok((checks.comparison?.gdtTs ?? 0) > 0.99, `comparison: expected GDT-TS > 0.99, got ${JSON.stringify(checks.comparison)}`);
+            assert.ok((checks.comparison?.lddtCa ?? 0) > 0.99, `comparison: expected lDDT > 0.99, got ${JSON.stringify(checks.comparison)}`);
             assert.ok((checks.volumeStats?.voxels ?? 0) > 100, `volume stats: expected voxels, got ${JSON.stringify(checks.volumeStats)}`);
             assert.strictEqual(checks.volumeStats?.bins, 64);
 
@@ -104,21 +105,21 @@ window.bioviewerHarness.run(${JSON.stringify(engines)}).then((result) => {
             assert.ok((checks.fit?.cc ?? 0) > 0.9, `fit: expected CC > 0.9, got ${JSON.stringify(checks.fit)}`);
             assert.ok((checks.fit?.maxCoordError ?? 99) < 1.0, `fit: expected max coordinate error < 1.0 A, got ${JSON.stringify(checks.fit)}`);
 
-            // Animation export: an MP4 with an ISOBMFF header, or (without WebGL/WebCodecs) a documented skip;
-            // the PNG-ZIP fallback must always carry a zip magic.
+            // Animation export: exactly one format must succeed. On this host MP4 encoding is
+            // expected; a host without WebCodecs must then prove the PNG-ZIP fallback instead,
+            // and a failure in both is never acceptable.
             const animation: NonNullable<HarnessChecks["animation"]> = checks.animation ?? { format: "mp4" };
-            if (animation.size !== undefined) {
-                assert.strictEqual(animation.hasFtyp, true, "animation: the MP4 export has no ftyp header");
-                assert.ok(animation.size > 500, `animation: the MP4 is suspiciously small (${animation.size} bytes)`);
+            if (animation.error === undefined && animation.skipped === undefined) {
+                // MP4 export ran: it must be a valid non-trivial ISOBMFF file, and the fallback must not also run.
+                assert.strictEqual(animation.hasFtyp, true, `animation: expected a valid MP4, got ${JSON.stringify(animation)}`);
+                assert.ok((animation.size ?? 0) > 500, `animation: the MP4 is suspiciously small (${animation.size} bytes)`);
+                assert.strictEqual(checks.animationZip, undefined, "animation: the fallback must not run when MP4 export succeeded");
             } else {
-                assert.ok(
-                    animation.skipped !== undefined || animation.error !== undefined,
-                    `animation: expected a result or a documented skip, got ${JSON.stringify(animation)}`,
-                );
-                if (checks.animationZip) {
-                    assert.strictEqual(checks.animationZip.hasZipMagic, true, "animation: the PNG-ZIP export has no zip magic");
-                    assert.ok(checks.animationZip.size > 200, "animation: the PNG-ZIP export is suspiciously small");
-                }
+                // WebCodecs unavailable or MP4 failed: the PNG-ZIP fallback must then prove itself,
+                // so a broken exporter can never pass by falling back silently.
+                assert.ok(checks.animationZip, `animation: MP4 failed (${animation.error ?? animation.skipped}) but no fallback result was reported`);
+                assert.strictEqual(checks.animationZip!.hasZipMagic, true, "animation: the PNG-ZIP export has no zip magic");
+                assert.ok(checks.animationZip!.size > 200, `animation: the PNG-ZIP export is suspiciously small (${checks.animationZip!.size} bytes)`);
             }
         } finally {
             panel.dispose();

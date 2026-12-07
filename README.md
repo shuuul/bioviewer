@@ -5,14 +5,14 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Pre-commit: prek](https://img.shields.io/badge/pre--commit-prek-blue)](https://github.com/j178/prek)
 
-A powerful Visual Studio Code extension for visualizing biological structures and electron microscopy maps. Built on [Mol*](https://molstar.org/), BioViewer brings advanced molecular visualization directly into your development environment.
+A powerful Visual Studio Code extension for visualizing biological structures and electron microscopy maps. Built on [MolStudio](https://www.npmjs.com/package/@molstudio/react) and [Mol*](https://molstar.org/), BioViewer brings advanced molecular visualization directly into your development environment.
 
 ![A cryo-EM map with its fitted model in BioViewer](docs/screenshots/em-map.jpeg)
 
 ## ✨ Key Features
 
 - **🧭 Focused Viewer Interface**: An objects list and a per-object inspector (representation, color, opacity, focus) built with [MolStudio](https://www.npmjs.com/package/@molstudio/react), replacing the full Mol* control panels; follows the VS Code light/dark theme and display language
-- **🗂️ Workspace Tabs**: Everything opens in one BioViewer panel; files, folders and database entries become viewer tabs you can rename, close, and compare side-by-side in a camera-synced Split View
+- **🗂️ Workspace Tabs**: Everything opens in one BioViewer panel; files, folders and database entries become viewer tabs you can rename, close, and compare side-by-side in a camera-synced Split View. Objects can be moved or duplicated across tabs from the objects panel's context menu, and closing a tab fails its in-flight and queued loads loudly instead of leaving them hanging
 - **🧬 Structure Analysis**: Superpose structures (US-align, TM-align, sequence-guided), fit models into cryo-EM maps with FlashVESPER, simulate density maps, and evaluate validation metrics — prediction confidence (pLDDT/PAE), map–model fit (Q-score, CC, FSC), structure comparison (lDDT, DockQ), and stereochemistry (clashscore, Ramachandran)
 - **🎞️ Trajectories and Animations**: Load MD trajectories with interactive RMSD/RMSF/Rg plots, play multi-frame structures, and export turntable animations as MP4, WebM, or PNG sequences — saved through the VS Code save dialog like images
 - **🔁 Classic Mol* Viewer**: Switch back to Mol*'s full plugin interface with the `bioviewer.viewer` setting; it also follows the VS Code light/dark theme
@@ -49,7 +49,7 @@ A powerful Visual Studio Code extension for visualizing biological structures an
 | `BioViewer: Add Files to Current Tab` | Add files to the active viewer tab |
 | `BioViewer: Add Folder to Current Tab` | Add all supported files from a directory to the active viewer tab |
 
-All structures open in one BioViewer panel. The studio viewer organizes them in its own workspace tabs: each "open" command starts a new tab titled after the files or accession, while the "add" commands extend the active tab. Double-click a tab to rename it, drag structures into Split View to compare two scenes with synchronized cameras, and use the "+" menu to open more files or load a trajectory.
+All structures open in one BioViewer panel. The studio viewer organizes them in its own workspace tabs: each "open" command starts a new tab titled after the files or accession, while the "add" commands extend the active tab. Double-click a tab to rename it, right-click it for Split View to compare two scenes with synchronized cameras, and use the "+" button or a tab's viewer menu to open more files or load a trajectory into a tab. Right-click an object in the objects panel to move or duplicate it into another tab — useful for splitting a busy scene into a Split View comparison.
 
 ### Settings
 

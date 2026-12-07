@@ -120,7 +120,7 @@ This file provides guidance to coding agents when working with code in this repo
 **React Webview (`src/webview/main.tsx`, `src/webview/App.tsx`, `src/webview/classic.ts`, `src/webview/hooks/*`, `src/webview/services/*`)**
 - The UI is `<StudioWorkspace>` from the published `@molstudio/react` package (Mol* v5.13.1 via `@molstudio/core`): browser-style workspace tabs with Split View, driven imperatively through the `StudioWorkspaceHandle` ref; BioViewer only supplies theme, locale, settings, engine assets and `saveFile`
 - `services/extensionBridge.ts`: extension messaging for both viewers: routes loads into a sink once a viewer is attached, reports startup failures (`startupFailed` rejects the panel's readiness), correlates image saves
-- `services/workspaceController.ts`: the studio viewer's load sink — routes each load by its protocol `target` (`new` opens or batches into one workspace tab, reusing the untouched initial tab for the first batch; `current` follows the active tab; `tab` hits one tab by id) into per-tab serial `ViewerController`s; a closed tab fails its queued loads loudly. Unit-tested with vitest (`npm run test:unit`)
+- `services/workspaceController.ts`: the studio viewer's load sink — routes each load by its protocol `target` (`new` opens a workspace tab shared by the whole batch, replacing the unused initial tab with a titled one for the first batch; `current`/`tab` are pinned to one tab per batch after the first load) into per-tab serial `ViewerController`s; closing a tab disposes its controller so queued loads fail at once and in-flight loads fail when the viewer settles. Unit-tested with vitest (`npm run test:unit`)
 - `classic.ts` + `services/classicBackend.ts`: the classic viewer entry; adapts Mol*'s prebuilt `Viewer` (`window.molstar`) to the same `ViewerBackend` the load queue uses; targets are ignored since it has no tabs
 - `services/vscodeTheme.ts`: reads the VS Code body theme class and watches it; `hooks/useVsCodeTheme.ts` feeds it to the Studio theme, and `classic.ts` swaps the Mol* skin and canvas background
 - `services/viewerController.ts`: `ViewerBackend` interface and the serial per-viewer load queue (backends may resolve asynchronously while a tab's viewer mounts), gzip decoding; CMM files are parsed by `services/cmmMarkers.ts` into one MolStudio `MarkerSet` per `marker_set`, loaded with `MolStudio.loadMarkers` (markers objects with color, size and opacity in the inspector); the classic backend draws each set as a PLY mesh (`services/markerPly.ts`)
@@ -187,7 +187,7 @@ runs on the **local** machine. Data placement is a deliberate trade-off:
 ### Remote/Compute Test Coverage
 
 - `npm run test` (vscode-test) runs locally; there is no automated remote-SSH harness. Remote
-  behavior is covered indirectly: the gzip-transfer path is unit-tested
+  behavior is covered indirectly: the gzip-transfer path is covered by the vscode-test suite
   (`Should load uppercase gzip files through the viewer`) and the >1 MB compression gate is
   exercised by reading `vscode.env.remoteName`, which the local test host never sets — so the
   remote compression branch currently has **no** automated coverage. When changing transfer or
