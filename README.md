@@ -14,7 +14,7 @@ A powerful Visual Studio Code extension for visualizing biological structures an
 - **🧭 Focused Viewer Interface**: An objects list and a per-object inspector (representation, color, opacity, focus) built with [MolStudio](https://www.npmjs.com/package/@molstudio/react), replacing the full Mol* control panels; follows the VS Code light/dark theme and display language
 - **🗂️ Workspace Tabs**: Everything opens in one BioViewer panel; files, folders and database entries become viewer tabs you can rename, close, and compare side-by-side in a camera-synced Split View
 - **🧬 Structure Analysis**: Superpose structures (US-align, TM-align, sequence-guided), fit models into cryo-EM maps with FlashVESPER, simulate density maps, and evaluate validation metrics — prediction confidence (pLDDT/PAE), map–model fit (Q-score, CC, FSC), structure comparison (lDDT, DockQ), and stereochemistry (clashscore, Ramachandran)
-- **🎞️ Trajectories and Animations**: Load MD trajectories with interactive RMSD/RMSF/Rg plots, play multi-frame structures, and export turntable animations as MP4, WebM, or PNG sequences
+- **🎞️ Trajectories and Animations**: Load MD trajectories with interactive RMSD/RMSF/Rg plots, play multi-frame structures, and export turntable animations as MP4, WebM, or PNG sequences — saved through the VS Code save dialog like images
 - **🔁 Classic Mol* Viewer**: Switch back to Mol*'s full plugin interface with the `bioviewer.viewer` setting; it also follows the VS Code light/dark theme
 - **🖼️ Publication Image Export**: Export PNG, TIFF, or JPEG at a chosen physical size and PPI, saved through the VS Code save dialog
 - **🗺️ Electron Microscopy Maps**: Full support for MRC, MAP, and CCP4 volume files with proper visualization
@@ -91,6 +91,8 @@ BioViewer is optimized for remote SSH scenarios:
 - **Smart Decompression**: Files decompress in browser, not on server
 - **Compressed Transfer**: Uncompressed files over 1 MB are gzipped on the remote host before they cross the network
 - **Large File Handling**: Files are passed to the viewer as raw bytes, without base64 re-encoding
+
+Structure and map data is rendered on your local machine — WebGL cannot run on the remote host — so file bytes cross the network once and analysis (validation metrics, FlashVESPER fitting, surface extraction) currently computes locally in the viewer as well. Offloading heavy compute back to the remote host is planned as future work.
 
 ## ⚙️ Requirements
 

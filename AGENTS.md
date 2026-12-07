@@ -148,6 +148,44 @@ This file provides guidance to coding agents when working with code in this repo
 - Browser-side gzip decompression for minimal network transfer (ideal for remote SSH scenarios)
 - Truncated logging to prevent console spam with large file content
 
+### Remote Sessions: Where Compute Runs
+
+In a remote session (SSH, containers, WSL) the extension host and workspace files live on the
+remote machine, but the webview — and therefore Mol*, rendering, and every wasm compute engine —
+runs on the **local** machine. Data placement is a deliberate trade-off:
+
+- **Structure/volume bytes cross the network once** from the remote host to the local viewer.
+  Rendering (WebGL) is impossible on the remote host, and every interactive frame, iso-level drag,
+  and camera move needs the data locally, so re-sending per interaction would cost far more than
+  the one-time transfer. This is why uncompressed files over 1 MB are gzipped on the remote host
+  before transfer and `.gz` files stay compressed until the webview unpacks them.
+- **Cpu-heavy analysis (metrics kernels, FlashVESPER fitting, surface extraction) currently also
+  runs locally** in the webview's wasm workers. For very large maps this is not ideal: the map
+  crosses the network anyway for display, so the compute input is already local; moving compute
+  back to the remote host would only pay off when the analysis input is large and the result
+  small (fitting scores, per-residue metrics).
+- **The escape hatch exists upstream but is unwired**: `MolStudioOptions.computeBackend`
+  (`@molstudio/core`) can offload `superpose`, `simulateMap`, and `fitToMap` to
+  `@molstudio/protocol/native`'s `NativeComputeClient`, which spawns the Rust `molstudio-compute`
+  stdio daemon. In BioViewer the natural wiring is: webview `ComputeBackend` implementation that
+  forwards requests over postMessage to the extension host (which runs remotely in remote
+  sessions), spawning the daemon there. **This is not implemented yet** because molstudio does
+  not ship prebuilt daemon binaries for end users (they are only built from the cargo workspace),
+  and shipping per-platform Rust binaries inside the VSIX is unresolved. Tracked as future work;
+  mention it when touching compute or remote-transfer code.
+- Metrics evaluation (`evaluatePredictionMetrics` etc.), trajectory decoding, and surface mesh
+  extraction are **not** covered by `computeBackend` upstream — only superpose/simulateMap/fitToMap.
+  If remote compute becomes a priority, upstream coverage needs to grow first.
+
+### Remote/Compute Test Coverage
+
+- `npm run test` (vscode-test) runs locally; there is no automated remote-SSH harness. Remote
+  behavior is covered indirectly: the gzip-transfer path is unit-tested
+  (`Should load uppercase gzip files through the viewer`) and the >1 MB compression gate is
+  exercised by reading `vscode.env.remoteName`, which the local test host never sets — so the
+  remote compression branch currently has **no** automated coverage. When changing transfer or
+  compute placement, test manually in a real remote session (or document why not).
+
 ### Build System
 
 **esbuild Configuration**:

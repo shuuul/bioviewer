@@ -4,6 +4,7 @@ import {
     getFileConfig,
     isSupportedFileName
 } from "../../commands/fileTypes";
+import { shouldCompressForRemote } from "../../commands/fileCommands";
 
 suite("BioViewer File Types Test Suite", () => {
     test("Should recognize CMM marker files", () => {
@@ -45,5 +46,20 @@ suite("BioViewer File Types Test Suite", () => {
         assert.ok(isSupportedFileName("map.mrc.gz"));
         assert.ok(!isSupportedFileName("notes.txt"));
         assert.ok(!isSupportedFileName("pdb"));
+    });
+});
+
+suite("BioViewer Remote Transfer Test Suite", () => {
+    test("Large uncompressed files compress only in remote sessions", () => {
+        const mb = 1024 * 1024;
+        // Local sessions never compress: compute and display both happen locally anyway.
+        assert.strictEqual(shouldCompressForRemote(undefined, false, 4 * mb), false);
+        assert.strictEqual(shouldCompressForRemote("", false, 4 * mb), false);
+        // Remote sessions compress large uncompressed payloads crossing the network.
+        assert.strictEqual(shouldCompressForRemote("ssh-remote", false, 4 * mb), true);
+        assert.strictEqual(shouldCompressForRemote("ssh-remote", false, mb), true);
+        // Small files and already-compressed inputs go as-is.
+        assert.strictEqual(shouldCompressForRemote("ssh-remote", false, mb - 1), false);
+        assert.strictEqual(shouldCompressForRemote("ssh-remote", true, 4 * mb), false);
     });
 });

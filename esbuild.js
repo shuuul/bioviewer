@@ -148,7 +148,8 @@ async function main() {
   });
 
   const webviewContext = await esbuild.context({
-    entryPoints: { app: "src/webview/main.tsx", classic: "src/webview/classic.ts" },
+    // The harness is a test-only entry: the vscode-test suite drives a real MolStudio through it.
+    entryPoints: { app: "src/webview/main.tsx", classic: "src/webview/classic.ts", harness: "src/webview/harness.ts" },
     bundle: true,
     format: "iife",
     minify: production,

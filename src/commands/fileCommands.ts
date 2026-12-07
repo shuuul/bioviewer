@@ -125,6 +125,15 @@ function newBatchId(): string {
 const REMOTE_GZIP_MIN_BYTES = 1024 * 1024;
 const gzipAsync = promisify(gzip);
 
+/**
+ * The webview runs on the local machine, so in a remote session every byte crosses the network:
+ * large uncompressed payloads are gzipped on the remote host and unpacked in the browser.
+ * Already-compressed inputs and small files go as-is, since recompression costs more than it saves.
+ */
+export function shouldCompressForRemote(remoteName: string | undefined, isCompressed: boolean, byteLength: number): boolean {
+  return remoteName !== undefined && remoteName !== "" && !isCompressed && byteLength >= REMOTE_GZIP_MIN_BYTES;
+}
+
 /** Reads a file into the load request the viewer expects. */
 async function readFileLoad(fileUri: vscode.Uri, outputChannel: vscode.OutputChannel): Promise<FileLoad> {
   const fileName = path.basename(fileUri.fsPath);
@@ -135,8 +144,7 @@ async function readFileLoad(fileUri: vscode.Uri, outputChannel: vscode.OutputCha
 
   const bytes = await vscode.workspace.fs.readFile(fileUri);
   const sizeMB = (bytes.byteLength / (1024 * 1024)).toFixed(2);
-  // The webview runs on the local machine, so in a remote session every byte crosses the network.
-  if (vscode.env.remoteName && !fileConfig.isCompressed && bytes.byteLength >= REMOTE_GZIP_MIN_BYTES) {
+  if (shouldCompressForRemote(vscode.env.remoteName, fileConfig.isCompressed, bytes.byteLength)) {
     const compressed = await gzipAsync(bytes, { level: 1 });
     outputChannel.appendLine(
       `read file: ${fileName} (${sizeMB} MB, sending ${(compressed.byteLength / (1024 * 1024)).toFixed(2)} MB gzip)`,

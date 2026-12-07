@@ -8,6 +8,8 @@ All notable changes to this project will be documented in this file. See [commit
 - feat: update MolStudio to 0.3.1, adding structure superposition (US-align, TM-align, sequence-guided), FlashVESPER fit-to-map and map simulation, validation metrics (pLDDT/PAE confidence, cryo-EM Q-score/CC/FSC, lDDT/DockQ comparison, MolProbity stereochemistry), MD trajectory loading and playback with RMSD/RMSF/Rg analysis, animation export (MP4/WebM/PNG sequences), live viewport styles, and adjustable render settings and camera motion. Their wasm engines and workers are bundled with the extension and load lazily.
 - fix: the studio viewer's own file picker now adds files to the workspace tab it was invoked in instead of whichever tab was active.
 - test: unit-test workspace tab routing (initial-tab reuse, batch grouping, per-tab serial loading, closed-tab failures) with vitest, and panel singleton reuse with vscode-test.
+- test: prove the compute features inside the real webview host: every engine worker compiles its wasm and answers init, and a harness-driven MolStudio reproduces upstream reference values for validation metrics (geometry, pLDDT/PAE, Q-score/CC/FSC, lDDT comparison), FlashVESPER fitting of a rigidly moved backbone (CC > 0.9, sub-angstrom coordinate recovery), and MP4 animation export with a valid ISOBMFF header.
+- test: cover the remote-transfer compression gate (large uncompressed files compress only in remote sessions).
 
 ## [0.5.5](https://github.com/shuuul/bioviewer/compare/v0.5.4...v0.5.5) (2026-11-10)
 
