@@ -69,7 +69,8 @@ This file provides guidance to coding agents when working with code in this repo
 - `npm run compile` - Full build: type check, lint, and build extension
 - `npm run watch` - Start development mode with auto-rebuild and type checking
 - `npm run check-types` - TypeScript type checking only
-- `npm run lint` - ESLint code quality checks
+- `npm run lint` - oxlint code quality checks
+- `npm run format` - Format the tree with oxfmt; run it before committing, CI runs `npm run format:check` and fails on a dirty tree
 - `npm run test` - Run all tests using vscode-test framework
 - `uvx prek run --all-files` - Run pre-commit checks; use `uvx prek`, not `pre-commit`
 
