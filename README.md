@@ -112,8 +112,8 @@ This extension was inspired by [molstar/VSCoding-Sequence](https://github.com/mo
 ## 🛠️ Development
 
 ```bash
-git clone https://github.com/shuuul/bioviewer.git
-cd bioviewer
+git clone https://github.com/shuuul/vsc-bioviewer.git
+cd vsc-bioviewer
 npm install
 prek install      # Install git pre-commit hooks
 npm run watch    # Development mode
@@ -138,9 +138,9 @@ MIT License - see [LICENSE](LICENSE) file for details.
 
 ## 🆘 Support
 
-- [Documentation](https://github.com/shuuul/bioviewer#readme)
-- [Issues](https://github.com/shuuul/bioviewer/issues)
-- [Releases](https://github.com/shuuul/bioviewer/releases)
+- [Documentation](https://github.com/shuuul/vsc-bioviewer#readme)
+- [Issues](https://github.com/shuuul/vsc-bioviewer/issues)
+- [Releases](https://github.com/shuuul/vsc-bioviewer/releases)
 
 ---
 

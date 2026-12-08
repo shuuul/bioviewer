@@ -2,8 +2,10 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
-## Unreleased
+## [0.7.1](https://github.com/shuuul/vsc-bioviewer/compare/v0.7.0...v0.7.1) (2026-12-08)
 
+- feat: use the MolStudio mark as the extension icon and align the gallery banner with MolStudio's night color.
+- docs: the repository moved to [shuuul/vsc-bioviewer](https://github.com/shuuul/vsc-bioviewer); the extension ID stays `shuuul.bioviewer`.
 - ci: run `oxfmt --check` in CI before the test suite, so unformatted changes fail fast.
 
 ## [0.7.0](https://github.com/shuuul/bioviewer/compare/v0.6.0...v0.7.0) (2026-12-08)

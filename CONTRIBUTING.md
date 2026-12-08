@@ -41,9 +41,9 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) style where pra
 
 In short, when you submit code changes, your submissions are understood to be under the same [MIT License](http://choosealicense.com/licenses/mit/) that covers the project. Feel free to contact the maintainers if that's a concern.
 
-## Report Bugs Using GitHub's [Issue Tracker](https://github.com/shuuul/bioviewer/issues)
+## Report Bugs Using GitHub's [Issue Tracker](https://github.com/shuuul/vsc-bioviewer/issues)
 
-We use GitHub issues to track public bugs. Report a bug by [opening a new issue](https://github.com/shuuul/bioviewer/issues/new).
+We use GitHub issues to track public bugs. Report a bug by [opening a new issue](https://github.com/shuuul/vsc-bioviewer/issues/new).
 
 ## Write Bug Reports With Detail, Background, and Sample Code
 

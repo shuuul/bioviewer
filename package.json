@@ -1,7 +1,7 @@
 {
   "name": "bioviewer",
   "displayName": "BioViewer",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "VSCode Extension for visualizing Biological Macrostructures and Electron Imaging.",
   "categories": [
     "Data Science",
@@ -20,9 +20,9 @@
     "structure",
     "visualization"
   ],
-  "homepage": "https://github.com/shuuul/bioviewer#readme",
+  "homepage": "https://github.com/shuuul/vsc-bioviewer#readme",
   "bugs": {
-    "url": "https://github.com/shuuul/bioviewer/issues"
+    "url": "https://github.com/shuuul/vsc-bioviewer/issues"
   },
   "license": "MIT",
   "author": {
@@ -31,7 +31,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/shuuul/bioviewer.git"
+    "url": "https://github.com/shuuul/vsc-bioviewer.git"
   },
   "publisher": "shuuul",
   "main": "./dist/extension.js",
@@ -161,7 +161,7 @@
     }
   ],
   "galleryBanner": {
-    "color": "#C80000",
+    "color": "#10131f",
     "theme": "dark"
   },
   "engines": {
