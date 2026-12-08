@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
-## Unreleased
+## [0.7.0](https://github.com/shuuul/bioviewer/compare/v0.6.0...v0.7.0) (2026-12-08)
 
 - feat: update MolStudio to 0.3.5: the objects panel grows with its content instead of a fixed height, the viewport toolbar is a two-column grid grouped by purpose and roughly half as tall, the orientation axes stay clear of the objects panel, trajectory playback prefetches frames and preserves the camera across frame changes, and the published JavaScript is minified.
 - feat!: one open action instead of separate open and add commands. `Open Files`, `Open Folder` and `Open Structure from Database` now load into the active viewer tab, opening a tab titled after the files or accession when none exists; the `Add Files to Current Tab` and `Add Folder to Current Tab` commands and their context menu entries are removed.
