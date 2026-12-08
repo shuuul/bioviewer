@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { openFromDatabase } from "./commands/databaseCommands";
-import { addFiles, addFolderToCurrentPanel, openFiles, openFolder } from "./commands/fileCommands";
+import { openFiles, openFolder } from "./commands/fileCommands";
 import type { FileCommandArg } from "./commands/types";
 import { getErrorMessage } from "./shared/errors";
 
@@ -29,19 +29,11 @@ export function activate(context: vscode.ExtensionContext): void {
     registerCommand("bioviewer.openFromDatabase", () => openFromDatabase(context, outputChannel)),
     registerCommand(
       "bioviewer.openFiles",
-      (fileArg?: FileCommandArg, selectedFiles?: vscode.Uri[]) =>
-        openFiles(context, outputChannel, fileArg, selectedFiles),
+      (fileArg?: FileCommandArg, selectedFiles?: vscode.Uri[], tabId?: string) =>
+        openFiles(context, outputChannel, fileArg, selectedFiles, tabId),
     ),
     registerCommand("bioviewer.openFolder", (folderUri?: vscode.Uri) =>
       openFolder(context, outputChannel, folderUri),
-    ),
-    registerCommand(
-      "bioviewer.addFiles",
-      (fileArg?: FileCommandArg, selectedFiles?: vscode.Uri[], tabId?: string) =>
-        addFiles(context, outputChannel, fileArg, selectedFiles, tabId),
-    ),
-    registerCommand("bioviewer.addFolder", (folderUri?: vscode.Uri) =>
-      addFolderToCurrentPanel(context, outputChannel, folderUri),
     ),
   ];
 

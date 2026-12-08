@@ -36,17 +36,13 @@ export function configuredViewer(): ViewerKind {
 
 /**
  * The BioViewer webview panel: waits for its viewer to start, and sends it load requests whose
- * completion the viewer reports back. There is one panel per viewer kind; the studio viewer
- * organizes what used to be separate VS Code tabs as its own workspace tabs, so "open" commands
- * reuse the panel instead of spawning editor tabs. `currentPanel` tracks the most recently
- * active one for the "add to current tab" commands.
+ * completion the viewer reports back. It is a singleton window: the studio viewer organizes
+ * everything as its own workspace tabs, so commands reuse the open panel instead of spawning
+ * editor tabs or another BioViewer window.
  */
 export class BioViewerPanel {
-  /** The most recently active BioViewer panel */
-  public static currentPanel: BioViewerPanel | undefined;
-
-  /** One open panel per viewer kind, reused by every command. */
-  private static readonly _byViewer = new Map<ViewerKind, BioViewerPanel>();
+  /** The single open panel, reused by every command. */
+  private static _instance: BioViewerPanel | undefined;
 
   /** The underlying VS Code webview panel */
   private readonly _panel: vscode.WebviewPanel;
@@ -63,11 +59,7 @@ export class BioViewerPanel {
   /** Resolver function for the ready promise */
   private _resolveReady: (() => void) | undefined;
   private _rejectReady: ((error: Error) => void) | undefined;
-  private static readonly _panels = new Set<BioViewerPanel>();
-  private static _nextPanelKey = 0;
 
-  /** Uniquely identifies this panel, so actions it initiates find it again after a dialog. */
-  private readonly _key = `panel-${++BioViewerPanel._nextPanelKey}`;
   private _nextRequestId = 0;
   private readonly _pendingLoads = new Map<
     string,
@@ -142,17 +134,6 @@ export class BioViewerPanel {
     });
     // Disposal can precede the first readiness waiter.
     void this._readyPromise.catch(() => {});
-    this._panel.onDidChangeViewState(
-      ({ webviewPanel }) => {
-        if (webviewPanel.active && !this._isDisposed) {
-          BioViewerPanel._panels.delete(this);
-          BioViewerPanel._panels.add(this);
-          BioViewerPanel.currentPanel = this;
-        }
-      },
-      null,
-      this._disposables,
-    );
 
     // Set up message handling from webview
     this._setupMessageHandling();
@@ -250,11 +231,10 @@ export class BioViewerPanel {
 
           case "openFiles":
             void vscode.commands.executeCommand(
-              "bioviewer.addFiles",
+              "bioviewer.openFiles",
               undefined,
               undefined,
               rawMessage.tabId,
-              this._key,
             );
             break;
         }
@@ -357,41 +337,35 @@ export class BioViewerPanel {
     }
   }
 
-  /**
-   * Returns the open panel for the configured viewer, creating it on first use.
-   * The panel organizes further "opens" as its own tabs, so commands reuse it.
-   */
-  /** The panel an action originated from, by the key it embedded in its command arguments. */
-  public static forKey(key: string): BioViewerPanel | undefined {
-    for (const panel of BioViewerPanel._panels) {
-      if (panel._key === key && !panel._isDisposed) {
-        return panel;
-      }
-    }
-    return undefined;
-  }
-
   /** Fails readiness and removes the broken panel, so the next command starts a fresh one. */
   private _failStartup(error: string): void {
     BioViewerPanel._outputChannel.appendLine(`Error: viewer failed to start - ${error}`);
     this._rejectReady?.(new Error(`The viewer failed to start: ${error}`));
     this._rejectReady = undefined;
     this._resolveReady = undefined;
-    if (BioViewerPanel._byViewer.get(this._viewer) === this) {
-      BioViewerPanel._byViewer.delete(this._viewer);
+    if (BioViewerPanel._instance === this) {
+      BioViewerPanel._instance = undefined;
     }
     this.dispose();
   }
 
+  /**
+   * Returns the open BioViewer panel, creating it on first use. The panel organizes further
+   * opens as its own workspace tabs, so every command reuses it.
+   */
   public static getOrCreate(
     context: PanelContext,
     outputChannel: vscode.OutputChannel,
   ): BioViewerPanel {
     const viewer = configuredViewer();
-    const existing = BioViewerPanel._byViewer.get(viewer);
+    const existing = BioViewerPanel._instance;
     if (existing && !existing._isDisposed) {
+      if (existing._viewer !== viewer) {
+        BioViewerPanel._outputChannel.appendLine(
+          `Warning: the open ${existing._viewer} panel stays in place; the ${viewer} setting applies to the next panel`,
+        );
+      }
       existing._panel.reveal();
-      BioViewerPanel.currentPanel = existing;
       return existing;
     }
     const startTime = Date.now();
@@ -413,9 +387,7 @@ export class BioViewerPanel {
       panel.dispose();
       throw error;
     }
-    BioViewerPanel._panels.add(instance);
-    BioViewerPanel._byViewer.set(viewer, instance);
-    BioViewerPanel.currentPanel = instance;
+    BioViewerPanel._instance = instance;
     BioViewerPanel._outputChannel.appendLine(
       `${viewer} panel created in ${Date.now() - startTime}ms`,
     );
@@ -519,14 +491,8 @@ export class BioViewerPanel {
       pending.reject(error);
     }
     this._pendingLoads.clear();
-    BioViewerPanel._panels.delete(this);
-    if (BioViewerPanel._byViewer.get(this._viewer) === this) {
-      BioViewerPanel._byViewer.delete(this._viewer);
-    }
-
-    // Clear the current panel reference if this is the current panel
-    if (BioViewerPanel.currentPanel === this) {
-      BioViewerPanel.currentPanel = [...BioViewerPanel._panels].pop();
+    if (BioViewerPanel._instance === this) {
+      BioViewerPanel._instance = undefined;
     }
 
     // Clean up all disposables first (to avoid circular disposal)

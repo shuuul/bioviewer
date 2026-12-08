@@ -53,12 +53,12 @@ suite("BioViewer Example Files Test Suite", () => {
     });
   }
 
-  test("Should create a fresh viewer when adding files after closing the previous viewer", async function (this: Mocha.Context) {
+  test("Should create a fresh viewer when opening files after closing the previous viewer", async function (this: Mocha.Context) {
     this.timeout(timeout);
     const file = getExampleUri("ADP_ideal.sdf");
     await vscode.commands.executeCommand("bioviewer.openFiles", [file]);
     await resetUiState();
-    await vscode.commands.executeCommand("bioviewer.addFiles", [file]);
+    await vscode.commands.executeCommand("bioviewer.openFiles", [file]);
     const viewerTabs = vscode.window.tabGroups.all
       .flatMap((group) => group.tabs)
       .filter((tab) => tab.input instanceof vscode.TabInputWebview);
@@ -71,7 +71,6 @@ suite("BioViewer Example Files Test Suite", () => {
     const sdf = getExampleUri("ADP_ideal.sdf");
     await vscode.commands.executeCommand("bioviewer.openFiles", [cif]);
     await vscode.commands.executeCommand("bioviewer.openFiles", [sdf]);
-    await vscode.commands.executeCommand("bioviewer.addFiles", [sdf]);
     const viewerTabs = vscode.window.tabGroups.all
       .flatMap((group) => group.tabs)
       .filter((tab) => tab.input instanceof vscode.TabInputWebview);

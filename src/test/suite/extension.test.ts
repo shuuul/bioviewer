@@ -33,8 +33,6 @@ suite("BioViewer Extension Test Suite", () => {
 
     assert.ok(bioviewerCommands.includes("bioviewer.openFiles"));
     assert.ok(bioviewerCommands.includes("bioviewer.openFolder"));
-    assert.ok(bioviewerCommands.includes("bioviewer.addFiles"));
-    assert.ok(bioviewerCommands.includes("bioviewer.addFolder"));
     assert.ok(bioviewerCommands.includes("bioviewer.openFromDatabase"));
   });
 

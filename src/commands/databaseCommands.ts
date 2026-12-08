@@ -60,7 +60,7 @@ export async function openFromDatabase(
     command: config.command,
     accession,
     target: {
-      mode: "new",
+      mode: "current",
       batchId: `batch-database-${accession}-${Date.now()}`,
       tabTitle: `${selection}: ${accession}`,
     },

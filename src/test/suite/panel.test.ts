@@ -153,9 +153,8 @@ suite("BioViewer Panel Lifecycle", () => {
     assert.strictEqual(instance.isLoading, false);
   });
 
-  test("Closing rejects pending loads and clears current panel", async () => {
+  test("Closing rejects pending loads and clears the singleton", async () => {
     messages.fire({ command: "ready" });
-    BioViewerPanel.currentPanel = instance;
     const loading = instance.loadContent({
       command: "loadPdb",
       accession: "6giq",
@@ -166,14 +165,13 @@ suite("BioViewer Panel Lifecycle", () => {
     disposed.fire();
     await rejected;
     assert.strictEqual(instance.isLoading, false);
-    assert.strictEqual(BioViewerPanel.currentPanel, undefined);
     await assert.rejects(
       instance.loadContent({ command: "loadPdb", accession: "6giq", target: { mode: "current" } }),
       /panel was closed/,
     );
   });
 
-  test("getOrCreate reuses one panel per viewer and reveals it", () => {
+  test("getOrCreate reuses the single panel and reveals it", async () => {
     const window = vscode.window as { createWebviewPanel: unknown };
     const original = window.createWebviewPanel;
     let created = 0;
@@ -204,14 +202,18 @@ suite("BioViewer Panel Lifecycle", () => {
       get: () => true,
       update: async () => {},
     } as unknown as PanelContext["globalState"];
+    const config = vscode.workspace.getConfiguration("bioviewer");
+    const previousViewer = config.get<string>("viewer");
     try {
       const first = BioViewerPanel.getOrCreate({ extensionUri, globalState }, output);
+      // The open panel stays even when the setting names the other viewer; it applies later.
+      await config.update("viewer", "classic", vscode.ConfigurationTarget.Global);
       const second = BioViewerPanel.getOrCreate({ extensionUri, globalState }, output);
       assert.strictEqual(first, second);
       assert.strictEqual(created, 1);
       assert.strictEqual(revealed, 1);
-      BioViewerPanel.currentPanel = undefined;
     } finally {
+      await config.update("viewer", previousViewer, vscode.ConfigurationTarget.Global);
       window.createWebviewPanel = original;
       createdPanels.forEach((panel) => panel.dispose());
     }

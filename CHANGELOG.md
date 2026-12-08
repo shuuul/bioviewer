@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## Unreleased
+
+- feat: update MolStudio to 0.3.5: the objects panel grows with its content instead of a fixed height, the viewport toolbar is a two-column grid grouped by purpose and roughly half as tall, the orientation axes stay clear of the objects panel, trajectory playback prefetches frames and preserves the camera across frame changes, and the published JavaScript is minified.
+- feat!: one open action instead of separate open and add commands. `Open Files`, `Open Folder` and `Open Structure from Database` now load into the active viewer tab, opening a tab titled after the files or accession when none exists; the `Add Files to Current Tab` and `Add Folder to Current Tab` commands and their context menu entries are removed.
+- feat: the BioViewer panel is a single window. Commands always reuse the open panel, including after switching the `bioviewer.viewer` setting; the new viewer setting applies the next time the panel is opened.
+- feat: opening files from a tab's own file picker still loads into that tab.
+- chore: refresh dev tooling and pin patched transitive versions (cross-spawn 7.1.2, fast-xml-parser 5.12.1, glob 14.0.8, minimatch 11.0.11), clearing the npm audit findings.
+
 ## [0.6.0](https://github.com/shuuul/bioviewer/compare/v0.5.5...v0.6.0) (2026-12-07)
 
 - feat: the studio viewer now organizes structures in its own workspace tabs inside a single BioViewer panel: `Open Files`/`Open Folder`/database loads open a new viewer tab (titled after the files or accession) instead of spawning a VS Code editor tab per open, `Add Files`/`Add Folder` load into the active viewer tab, and tabs can be renamed, closed, and compared side-by-side in a camera-synced Split View. Repeated opens in the classic viewer also reuse one panel.

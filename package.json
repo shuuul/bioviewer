@@ -59,8 +59,8 @@
     "format:check": "oxfmt --check ."
   },
   "dependencies": {
-    "@molstudio/core": "^0.3.3",
-    "@molstudio/react": "^0.3.3",
+    "@molstudio/core": "^0.3.5",
+    "@molstudio/react": "^0.3.5",
     "molstar": "^5.13.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
@@ -74,7 +74,7 @@
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.1",
-    "commit-and-tag-version": "^13.5.0",
+    "commit-and-tag-version": "^13.6.0",
     "esbuild": "^0.28.1",
     "jsdom": "^31.0.1",
     "npm-run-all2": "^9.1.0",
@@ -88,8 +88,14 @@
   "overrides": {
     "@azure/msal-node": "7.1.1",
     "brace-expansion": "5.0.12",
+    "cross-spawn": "7.1.2",
     "diff": "8.0.4",
-    "fast-xml-parser": "5.11.2",
+    "dotgitignore": {
+      "minimatch": "3.1.5"
+    },
+    "fast-xml-parser": "5.12.1",
+    "glob": "14.0.8",
+    "minimatch": "11.0.11",
     "path-to-regexp": "8.4.2",
     "serialize-javascript": "7.1.4"
   },
@@ -106,14 +112,6 @@
       {
         "command": "bioviewer.openFolder",
         "title": "BioViewer: Open Folder"
-      },
-      {
-        "command": "bioviewer.addFiles",
-        "title": "BioViewer: Add Files to Current Tab"
-      },
-      {
-        "command": "bioviewer.addFolder",
-        "title": "BioViewer: Add Folder to Current Tab"
       }
     ],
     "configuration": {
@@ -145,16 +143,6 @@
           "when": "explorerResourceIsFolder",
           "command": "bioviewer.openFolder",
           "group": "navigation"
-        },
-        {
-          "when": "resourcePath =~ /\\.(pdb|cif|mmcif|mcif|ent|map|mrc|ccp4|sdf|sd|mol|mol2|pdbqt|cmm)(\\.gz)?$/i",
-          "command": "bioviewer.addFiles",
-          "group": "navigation"
-        },
-        {
-          "when": "explorerResourceIsFolder",
-          "command": "bioviewer.addFolder",
-          "group": "navigation"
         }
       ]
     }
@@ -181,7 +169,7 @@
     "vscode": "^1.128.0"
   },
   "allowScripts": {
-    "@vscode/vsce-sign@2.1.0": true,
+    "@vscode/vsce-sign@2.1.1": true,
     "esbuild@0.28.2": true,
     "fsevents@2.3.3": true,
     "keytar@7.9.0": false,

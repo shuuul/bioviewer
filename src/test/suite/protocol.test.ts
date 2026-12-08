@@ -65,6 +65,13 @@ suite("BioViewer Load Protocol", () => {
       }),
     );
     assert.ok(isExtensionToWebviewMessage({ ...base, target: { mode: "current" } }));
+    assert.ok(
+      isExtensionToWebviewMessage({
+        ...base,
+        target: { mode: "current", batchId: "b", tabTitle: "t" },
+      }),
+    );
+    assert.ok(!isExtensionToWebviewMessage({ ...base, target: { mode: "current", tabTitle: 2 } }));
     assert.ok(isExtensionToWebviewMessage({ ...base, target: { mode: "tab", tabId: "tab-3" } }));
     assert.ok(!isExtensionToWebviewMessage({ ...base, target: { mode: "new", batchId: "b" } }));
     assert.ok(!isExtensionToWebviewMessage({ ...base, target: { mode: "new", tabTitle: "t" } }));

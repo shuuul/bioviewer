@@ -13,13 +13,14 @@ export interface FileLoad {
 /**
  * Where a load lands in the studio workspace:
  * - `new` opens a workspace tab (titled `tabTitle`); loads in one batch share a `batchId`.
- * - `current` loads into the active workspace tab, opening one when none exists.
+ * - `current` loads into the active workspace tab, opening one when none exists; `tabTitle`
+ *   names that tab when it has to be created.
  * - `tab` targets one tab by id, used for loads the viewer itself initiates.
  * The classic viewer has no tabs and ignores the target.
  */
 export type LoadTarget =
   | { mode: "new"; batchId: string; tabTitle: string }
-  | { mode: "current"; batchId?: string }
+  | { mode: "current"; batchId?: string; tabTitle?: string }
   | { mode: "tab"; tabId: string; batchId?: string };
 
 export type LoadPayload =
@@ -174,7 +175,9 @@ function isLoadTarget(value: unknown): value is LoadTarget {
     case "new":
       return hasString(value, "batchId") && hasString(value, "tabTitle");
     case "current":
-      return optionalBatchId;
+      return (
+        optionalBatchId && (value.tabTitle === undefined || typeof value.tabTitle === "string")
+      );
     case "tab":
       return hasString(value, "tabId") && optionalBatchId;
     default:

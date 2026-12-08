@@ -135,6 +135,28 @@ describe("WorkspaceController", () => {
     expect(results(messages)[0]).toMatchObject({ success: true, tabId: "tab-new-1" });
   });
 
+  it("a titled current load replaces the untouched initial tab", async () => {
+    const { controller, added, messages, handle } = mountController();
+    controller.enqueue(load({ mode: "current", batchId: "b1", tabTitle: "a.cif" }, "a.cif"));
+    controller.enqueue(load({ mode: "current", batchId: "b1", tabTitle: "a.cif" }, "b.cif"));
+    await vi.waitFor(() => expect(added).toHaveLength(1));
+    expect(added[0].spec?.title).toBe("a.cif");
+    expect(handle.closeTab).toHaveBeenCalledWith("tab-1");
+    added[0].resolve(makeBackend() as unknown as MolStudio);
+    await vi.waitFor(() => expect(results(messages)).toHaveLength(2));
+    expect(results(messages).every((m) => "tabId" in m && m.tabId === "tab-new-1")).toBe(true);
+  });
+
+  it("a titled current load keeps a tab that already loaded", async () => {
+    const { controller, added, messages } = mountController();
+    controller.enqueue(load({ mode: "current" }));
+    await vi.waitFor(() => expect(results(messages)).toHaveLength(1));
+    controller.enqueue(load({ mode: "current", batchId: "b1", tabTitle: "a.cif" }, "a.cif"));
+    await vi.waitFor(() => expect(results(messages)).toHaveLength(2));
+    expect(added).toHaveLength(0);
+    expect(results(messages).every((m) => "tabId" in m && m.tabId === "tab-1")).toBe(true);
+  });
+
   it("loads into the active tab for the current target", async () => {
     const { controller, messages } = mountController([{}]);
     controller.enqueue(load({ mode: "current" }));

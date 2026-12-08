@@ -41,15 +41,13 @@ A powerful Visual Studio Code extension for visualizing biological structures an
 
 ### Commands (Command Palette: `Ctrl+Shift+P` / `Cmd+Shift+P`)
 
-| Command                                   | Description                                                       |
-| ----------------------------------------- | ----------------------------------------------------------------- |
-| `BioViewer: Open Structure from Database` | Load from PDB, AlphaFold, or EMDB into a new viewer tab           |
-| `BioViewer: Open Files`                   | Open selected files in a new viewer tab                           |
-| `BioViewer: Open Folder`                  | Load all supported files from a directory into a new viewer tab   |
-| `BioViewer: Add Files to Current Tab`     | Add files to the active viewer tab                                |
-| `BioViewer: Add Folder to Current Tab`    | Add all supported files from a directory to the active viewer tab |
+| Command                                   | Description                                                          |
+| ----------------------------------------- | -------------------------------------------------------------------- |
+| `BioViewer: Open Structure from Database` | Load from PDB, AlphaFold, or EMDB into the active viewer tab         |
+| `BioViewer: Open Files`                   | Open selected files in the active viewer tab                         |
+| `BioViewer: Open Folder`                  | Load all supported files from a directory into the active viewer tab |
 
-All structures open in one BioViewer panel. The studio viewer organizes them in its own workspace tabs: each "open" command starts a new tab titled after the files or accession, while the "add" commands extend the active tab. Double-click a tab to rename it, right-click it for Split View to compare two scenes with synchronized cameras, and use the "+" button or a tab's viewer menu to open more files or load a trajectory into a tab. Right-click an object in the objects panel to move or duplicate it into another tab — useful for splitting a busy scene into a Split View comparison.
+All structures open in one BioViewer panel. The studio viewer organizes them in its own workspace tabs: every open command loads into the active viewer tab, and opens a tab titled after the files or accession when none exists. Double-click a tab to rename it, right-click it for Split View to compare two scenes with synchronized cameras, and use the "+" button or a tab's viewer menu to open more files or load a trajectory into a tab. Right-click an object in the objects panel to move or duplicate it into another tab — useful for splitting a busy scene into a Split View comparison.
 
 ### Settings
 

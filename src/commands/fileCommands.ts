@@ -88,18 +88,6 @@ async function selectFiles(outputChannel: vscode.OutputChannel): Promise<vscode.
   return result || [];
 }
 
-function getOrCreateCurrentPanel(
-  context: vscode.ExtensionContext,
-  outputChannel: vscode.OutputChannel,
-): BioViewerPanel {
-  const panel = BioViewerPanel.currentPanel;
-  if (panel) {
-    return panel;
-  }
-  outputChannel.appendLine("no open panel, creating one");
-  return BioViewerPanel.getOrCreate(context, outputChannel);
-}
-
 let nextBatchId = 0;
 
 /** Every load in one command invocation shares a batch so the viewer keeps them in one tab. */
@@ -212,11 +200,16 @@ async function loadFiles(
   }
 }
 
+/**
+ * Opens files in the active viewer tab, or in a fresh tab titled after them when none exists.
+ * `tabId` scopes a load the viewer itself initiated to the tab it was invoked in.
+ */
 export async function openFiles(
   context: vscode.ExtensionContext,
   outputChannel: vscode.OutputChannel,
   fileArg?: FileCommandArg,
   selectedFiles?: vscode.Uri[],
+  tabId?: string,
 ): Promise<void> {
   const resolvedFiles = resolveCommandFiles(fileArg, selectedFiles);
   const filesToOpen = resolvedFiles.length > 0 ? resolvedFiles : await selectFiles(outputChannel);
@@ -227,11 +220,11 @@ export async function openFiles(
   }
 
   const panel = BioViewerPanel.getOrCreate(context, outputChannel);
-  await loadFiles(panel, filesToOpen, outputChannel, {
-    mode: "new",
-    batchId: newBatchId(),
-    tabTitle: tabTitle(filesToOpen),
-  });
+  const batchId = newBatchId();
+  const target: LoadTarget = tabId
+    ? { mode: "tab", tabId, batchId }
+    : { mode: "current", batchId, tabTitle: tabTitle(filesToOpen) };
+  await loadFiles(panel, filesToOpen, outputChannel, target);
 }
 
 /** A workspace tab title for a batch of files: the file name, or the first names when several load together. */
@@ -263,54 +256,8 @@ export async function openFolder(
   const panel = BioViewerPanel.getOrCreate(context, outputChannel);
   const folderName = path.basename(folderUri.fsPath);
   await loadFiles(panel, files, outputChannel, {
-    mode: "new",
+    mode: "current",
     batchId: newBatchId(),
     tabTitle: `${folderName} (${files.length} files)`,
   });
-}
-
-export async function addFiles(
-  context: vscode.ExtensionContext,
-  outputChannel: vscode.OutputChannel,
-  fileArg?: FileCommandArg,
-  selectedFiles?: vscode.Uri[],
-  tabId?: string,
-  panelKey?: string,
-): Promise<void> {
-  const resolvedFiles = resolveCommandFiles(fileArg, selectedFiles);
-  const filesToAdd = resolvedFiles.length > 0 ? resolvedFiles : await selectFiles(outputChannel);
-
-  if (filesToAdd.length === 0) {
-    outputChannel.appendLine("No files selected to add");
-    return;
-  }
-
-  // Loads the viewer itself initiates carry the panel that owns the tab: the dialog takes
-  // time, and the user may have focused another panel by the time it resolves.
-  const keyedPanel = panelKey ? BioViewerPanel.forKey(panelKey) : undefined;
-  const panel = keyedPanel ?? getOrCreateCurrentPanel(context, outputChannel);
-  // Every file of one command shares a batch so the whole batch lands in one tab even when
-  // the user switches focus or closes the tab while the first file is still loading.
-  const batchId = newBatchId();
-  const target: LoadTarget = tabId ? { mode: "tab", tabId, batchId } : { mode: "current", batchId };
-  await loadFiles(panel, filesToAdd, outputChannel, target);
-}
-
-export async function addFolderToCurrentPanel(
-  context: vscode.ExtensionContext,
-  outputChannel: vscode.OutputChannel,
-  folderUri?: vscode.Uri,
-): Promise<void> {
-  if (!folderUri) {
-    outputChannel.appendLine("No folder provided to append");
-    return;
-  }
-
-  const files = await findFolderFilesOrNotify(folderUri, outputChannel);
-  if (files.length === 0) {
-    return;
-  }
-
-  const panel = getOrCreateCurrentPanel(context, outputChannel);
-  await loadFiles(panel, files, outputChannel, { mode: "current", batchId: newBatchId() });
 }

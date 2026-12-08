@@ -134,7 +134,7 @@ export class WorkspaceController {
       case "new":
         return this.controllerForNewTab(target.batchId, target.tabTitle);
       case "current":
-        return this.controllerForCurrentTab(target.batchId);
+        return this.controllerForCurrentTab(target.batchId, target.tabTitle);
       case "tab": {
         const controller = this.controllerForTab(target.tabId, target.batchId);
         return controller;
@@ -165,7 +165,12 @@ export class WorkspaceController {
     return tabId === this.initialTabId;
   }
 
-  private controllerForCurrentTab(batchId?: string): ViewerController | null {
+  /**
+   * Loads into the active tab. The empty initial tab is a placeholder rather than a working
+   * tab, so a titled load replaces it and takes its place in the strip; once anything loaded
+   * into it, it stays. With no usable active tab, a fresh titled tab opens.
+   */
+  private controllerForCurrentTab(batchId?: string, tabTitle?: string): ViewerController | null {
     if (batchId) {
       const existing = this.batchBindings.get(batchId);
       if (existing) {
@@ -175,6 +180,13 @@ export class WorkspaceController {
     // The active tab counts as current even while its viewer is still mounting — the
     // controller queues the load until the backend resolves.
     const tabId = this.activeTabId;
+    if (tabId && tabTitle !== undefined && this.isUnusedInitialTab(tabId)) {
+      const freshId = this.openTab(tabTitle, { closeUnusedInitialTab: true });
+      if (batchId) {
+        this.batchBindings.set(batchId, freshId);
+      }
+      return this.controllerForTab(freshId);
+    }
     const controller = tabId ? this.controllerForTab(tabId) : null;
     if (controller) {
       if (batchId) {
@@ -183,7 +195,7 @@ export class WorkspaceController {
       return controller;
     }
     // No usable tab (e.g. the active one is already closed): open a fresh one.
-    const freshId = this.openTab("Untitled");
+    const freshId = this.openTab(tabTitle ?? "Untitled");
     if (batchId) {
       this.batchBindings.set(batchId, freshId);
     }

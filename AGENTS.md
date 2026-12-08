@@ -119,22 +119,22 @@ This file provides guidance to coding agents when working with code in this repo
 
 **Extension Entry Point (`src/extension.ts`)**
 
-- Thin activation layer: registers 5 commands and wires them to command modules
+- Thin activation layer: registers 3 open commands and wires them to command modules
 - Uses a shared `BioViewer` output channel and disposes it via `context.subscriptions`
 
 **Webview Panel Management (`src/panels/BioViewerPanel.ts`)**
 
-- One singleton panel per viewer kind (`getOrCreate`): the studio viewer organizes structures in its own MolStudio workspace tabs inside that one panel, so "open" commands reveal it instead of spawning editor tabs; `currentPanel` tracks the most recently active panel for the "add to current tab" commands
+- One singleton panel (`getOrCreate`): the studio viewer organizes structures in its own MolStudio workspace tabs inside that one panel, so every open command reveals it instead of spawning editor tabs or another window; the configured viewer applies the next time the panel is created
 - Handles secure webview communication with message filtering
 - Implements ready-state management and correlated load acknowledgements; commands wait for Mol* completion and reject failed loads
 - Injects webview asset URIs, security context (CSP, nonces) and the initial `WebviewConfig` (persisted viewer settings + VS Code display language + wasm engine asset URLs)
 - Chooses the viewer from the `bioviewer.viewer` setting (`studio` → `bioviewer.html` + `app.js`; `classic` → `classic.html`, Mol*'s prebuilt `dist/molstar/molstar.js`, its `light.css`/`dark.css` skins and `classic.js`) and shows a one-time notification (`globalState` flag) the first time the studio viewer opens
-- Persists viewer settings (language, custom colors) in `globalState`, saves exported images via `showSaveDialog`, and forwards the viewer's "Open file" action (scoped to its workspace tab) to `bioviewer.addFiles`
+- Persists viewer settings (language, custom colors) in `globalState`, saves exported images via `showSaveDialog`, and forwards the viewer's "Open file" action (scoped to its workspace tab) to `bioviewer.openFiles`
 
 **Command Modules (`src/commands/*.ts`)**
 
 - `databaseCommands.ts`: database picker + accession prompt + `loadPdb/loadAlphaFoldDb/loadEmdb`
-- `fileCommands.ts`: open/add files/folders (recursive folder scan via `vscode.workspace.fs.readDirectory`), panel selection, file reading, and command dispatch
+- `fileCommands.ts`: opens files/folders into the active viewer tab or a fresh titled tab (recursive folder scan via `vscode.workspace.fs.readDirectory`), file reading, and command dispatch
 - `fileTypes.ts`: supported extension list, open dialog filters, supported-filename matching, file format/command mapping
 - `types.ts`: shared command argument typings
 
@@ -142,7 +142,7 @@ This file provides guidance to coding agents when working with code in this repo
 
 - The UI is `<StudioWorkspace>` from the published `@molstudio/react` package (Mol* v5.13.1 via `@molstudio/core`): browser-style workspace tabs with Split View, driven imperatively through the `StudioWorkspaceHandle` ref; BioViewer only supplies theme, locale, settings, engine assets and `saveFile`
 - `services/extensionBridge.ts`: extension messaging for both viewers: routes loads into a sink once a viewer is attached, reports startup failures (`startupFailed` rejects the panel's readiness), correlates image saves
-- `services/workspaceController.ts`: the studio viewer's load sink — routes each load by its protocol `target` (`new` opens a workspace tab shared by the whole batch, replacing the unused initial tab with a titled one for the first batch; `current`/`tab` are pinned to one tab per batch after the first load) into per-tab serial `ViewerController`s; closing a tab disposes its controller so queued loads fail at once and in-flight loads fail when the viewer settles. Unit-tested with vitest (`npm run test:unit`)
+- `services/workspaceController.ts`: the studio viewer's load sink — routes each load by its protocol `target` (`current` loads into the active tab, replacing the untouched initial tab with a tab titled after the batch and opening a titled tab when none exists; `new` opens a workspace tab shared by the whole batch; `tab` targets a viewer-initiated load; batches are pinned to one tab after the first load) into per-tab serial `ViewerController`s; closing a tab disposes its controller so queued loads fail at once and in-flight loads fail when the viewer settles. Unit-tested with vitest (`npm run test:unit`)
 - `classic.ts` + `services/classicBackend.ts`: the classic viewer entry; adapts Mol*'s prebuilt `Viewer` (`window.molstar`) to the same `ViewerBackend` the load queue uses; targets are ignored since it has no tabs
 - `services/vscodeTheme.ts`: reads the VS Code body theme class and watches it; `hooks/useVsCodeTheme.ts` feeds it to the Studio theme, and `classic.ts` swaps the Mol* skin and canvas background
 - `services/viewerController.ts`: `ViewerBackend` interface and the serial per-viewer load queue (backends may resolve asynchronously while a tab's viewer mounts), gzip decoding; CMM files are parsed by `services/cmmMarkers.ts` into one MolStudio `MarkerSet` per `marker_set`, loaded with `MolStudio.loadMarkers` (markers objects with color, size and opacity in the inspector); the classic backend draws each set as a PLY mesh (`services/markerPly.ts`)
