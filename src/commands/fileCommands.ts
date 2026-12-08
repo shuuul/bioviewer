@@ -4,8 +4,19 @@ import * as vscode from "vscode";
 import { gzip } from "zlib";
 import { BioViewerPanel } from "../panels/BioViewerPanel";
 import { getErrorMessage } from "../shared/errors";
-import { buildFileFilters, getFileConfig, isSupportedFileName } from "./fileTypes";
-import type { FileLoad, LoadTarget } from "../shared/webviewProtocol";
+import {
+  buildFileFilters,
+  getFileConfig,
+  getTrajectoryFileInfo,
+  isSupportedFileName,
+  type TrajectoryFileInfo,
+} from "./fileTypes";
+import type {
+  FileLoad,
+  LoadTarget,
+  TrajectoryLoad,
+  TrajectoryPartLoad,
+} from "../shared/webviewProtocol";
 import type { FileCommandArg } from "./types";
 
 function resolveCommandFiles(fileArg?: FileCommandArg, selectedFiles?: vscode.Uri[]): vscode.Uri[] {
@@ -146,7 +157,152 @@ function plainBytes(bytes: Uint8Array): Uint8Array {
   return new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 }
 
-/** Loads files in order, reading the next file from disk while the viewer parses the current one. */
+/** Reads one topology or coordinate part of an MD trajectory, gzipping >1 MB in remote sessions. */
+async function readTrajectoryPart(
+  fileUri: vscode.Uri,
+  info: TrajectoryFileInfo,
+  outputChannel: vscode.OutputChannel,
+): Promise<TrajectoryPartLoad> {
+  const fileName = path.basename(fileUri.fsPath);
+  const bytes = await vscode.workspace.fs.readFile(fileUri);
+  const sizeMB = (bytes.byteLength / (1024 * 1024)).toFixed(2);
+  if (shouldCompressForRemote(vscode.env.remoteName, info.isCompressed, bytes.byteLength)) {
+    const compressed = await gzipAsync(bytes, { level: 1 });
+    outputChannel.appendLine(
+      `read trajectory part: ${fileName} (${sizeMB} MB, sending ${(compressed.byteLength / (1024 * 1024)).toFixed(2)} MB gzip)`,
+    );
+    return {
+      data: plainBytes(compressed),
+      format: info.format,
+      isCompressed: true,
+      isBinary: info.isBinary,
+      label: fileName,
+    };
+  }
+  outputChannel.appendLine(`read trajectory part: ${fileName} (${sizeMB} MB, ${info.format})`);
+  return {
+    data: plainBytes(bytes),
+    format: info.format,
+    isCompressed: info.isCompressed,
+    isBinary: info.isBinary,
+    label: fileName,
+  };
+}
+
+interface PairedTrajectoryUri {
+  modelUri: vscode.Uri;
+  modelInfo: TrajectoryFileInfo;
+  coordUri: vscode.Uri;
+  coordInfo: TrajectoryFileInfo;
+}
+
+function modelPriority(info: TrajectoryFileInfo): number {
+  if (info.pureTopology) {
+    return 3;
+  }
+  return info.format === "gro" ? 2 : 1;
+}
+
+/** Pairs MD coordinate URIs with topology/structure URIs in the same batch or same parent folder. */
+async function pairTrajectoryUris(
+  files: vscode.Uri[],
+): Promise<{ pairs: PairedTrajectoryUri[]; remaining: vscode.Uri[]; errors: string[] }> {
+  const models: Array<{ uri: vscode.Uri; info: TrajectoryFileInfo; used: boolean }> = [];
+  const coords: Array<{ uri: vscode.Uri; info: TrajectoryFileInfo }> = [];
+  const nonTraj: vscode.Uri[] = [];
+
+  for (const uri of files) {
+    const info = getTrajectoryFileInfo(path.basename(uri.fsPath));
+    if (!info) {
+      nonTraj.push(uri);
+    } else if (info.role === "coordinates") {
+      coords.push({ uri, info });
+    } else {
+      models.push({ uri, info, used: false });
+    }
+  }
+
+  const pairs: PairedTrajectoryUri[] = [];
+  const errors: string[] = [];
+
+  for (const coord of coords) {
+    const coordDir = path.dirname(coord.uri.fsPath);
+    const sameDirModels = models.filter((m) => !m.used && path.dirname(m.uri.fsPath) === coordDir);
+    const exact = sameDirModels
+      .filter((m) => m.info.stem.toLowerCase() === coord.info.stem.toLowerCase())
+      .sort((a, b) => modelPriority(b.info) - modelPriority(a.info));
+    let match = exact[0];
+    if (!match && sameDirModels.length > 0) {
+      match = [...sameDirModels].sort((a, b) => modelPriority(b.info) - modelPriority(a.info))[0];
+    }
+    if (match) {
+      match.used = true;
+      pairs.push({
+        modelUri: match.uri,
+        modelInfo: match.info,
+        coordUri: coord.uri,
+        coordInfo: coord.info,
+      });
+      continue;
+    }
+
+    // Fallback: scan the coordinate file's parent directory for a matching sibling topology/structure.
+    const parentUri = vscode.Uri.file(coordDir);
+    let siblingMatch: { uri: vscode.Uri; info: TrajectoryFileInfo } | undefined;
+    try {
+      const entries = await vscode.workspace.fs.readDirectory(parentUri);
+      const candidates = entries
+        .filter(([, type]) => type === vscode.FileType.File)
+        .map(([name]) => ({
+          uri: vscode.Uri.joinPath(parentUri, name),
+          info: getTrajectoryFileInfo(name),
+        }))
+        .filter(
+          (entry): entry is { uri: vscode.Uri; info: TrajectoryFileInfo } =>
+            entry.info !== null && entry.info.role === "model",
+        );
+      const exactSibling = candidates
+        .filter((c) => c.info.stem.toLowerCase() === coord.info.stem.toLowerCase())
+        .sort((a, b) => modelPriority(b.info) - modelPriority(a.info));
+      siblingMatch =
+        exactSibling[0] ??
+        candidates.sort((a, b) => modelPriority(b.info) - modelPriority(a.info))[0];
+    } catch {
+      // Ignore directory scan failure; report missing topology below.
+    }
+
+    if (siblingMatch) {
+      pairs.push({
+        modelUri: siblingMatch.uri,
+        modelInfo: siblingMatch.info,
+        coordUri: coord.uri,
+        coordInfo: coord.info,
+      });
+    } else {
+      errors.push(
+        `${path.basename(coord.uri.fsPath)}: MD trajectory coordinates require a matching topology or structure file (.psf, .prmtop, .gro, .pdb) in the same folder.`,
+      );
+    }
+  }
+
+  const remaining = [...nonTraj];
+  for (const model of models) {
+    if (model.used) {
+      continue;
+    }
+    if (model.info.pureTopology) {
+      errors.push(
+        `${path.basename(model.uri.fsPath)}: topology files require a matching coordinate trajectory (.xtc, .trr, .dcd, .nc).`,
+      );
+    } else {
+      remaining.push(model.uri);
+    }
+  }
+
+  return { pairs, remaining, errors };
+}
+
+/** Loads files in order, auto-pairing MD trajectories and prefetching the next file while the viewer parses. */
 async function loadFiles(
   panel: BioViewerPanel,
   files: vscode.Uri[],
@@ -154,44 +310,79 @@ async function loadFiles(
   target: LoadTarget,
 ): Promise<void> {
   await panel.waitForReady();
-  const failures: string[] = [];
-  const read = (index: number) => {
-    const reading = readFileLoad(files[index], outputChannel);
-    // Failures surface when the read is awaited; this keeps an early prefetch from going unhandled.
-    reading.catch(() => {});
-    return reading;
-  };
+  const { pairs, remaining, errors: pairingErrors } = await pairTrajectoryUris(files);
+  const failures: string[] = [...pairingErrors];
+  const totalItems = pairs.length + remaining.length;
 
   await vscode.window.withProgress(
     { location: vscode.ProgressLocation.Window, title: "BioViewer" },
     async (progress) => {
-      let next = read(0);
-      for (let index = 0; index < files.length; index++) {
-        const fileName = path.basename(files[index].fsPath);
-        const current = next;
-        if (index + 1 < files.length) {
-          next = read(index + 1);
-        }
+      let itemIndex = 0;
+      for (const pair of pairs) {
+        itemIndex += 1;
+        const coordName = path.basename(pair.coordUri.fsPath);
         progress.report({
           message:
-            files.length > 1
-              ? `loading ${fileName} (${index + 1}/${files.length})`
-              : `loading ${fileName}`,
+            totalItems > 1
+              ? `loading ${coordName} (${itemIndex}/${totalItems})`
+              : `loading ${coordName}`,
         });
         try {
-          await panel.loadContent({ ...(await current), target });
-          outputChannel.appendLine(`file loaded: ${fileName}`);
+          const [model, coordinates] = await Promise.all([
+            readTrajectoryPart(pair.modelUri, pair.modelInfo, outputChannel),
+            readTrajectoryPart(pair.coordUri, pair.coordInfo, outputChannel),
+          ]);
+          const payload: TrajectoryLoad = {
+            command: "loadTrajectory",
+            label: coordName,
+            model,
+            coordinates,
+          };
+          await panel.loadContent({ ...payload, target });
+          outputChannel.appendLine(`trajectory loaded: ${coordName}`);
         } catch (error) {
-          const message = `${fileName}: ${getErrorMessage(error)}`;
+          const message = `${coordName}: ${getErrorMessage(error)}`;
           failures.push(message);
           outputChannel.appendLine(`Error: failed to load ${message}`);
+        }
+      }
+
+      if (remaining.length > 0) {
+        const read = (index: number) => {
+          const reading = readFileLoad(remaining[index], outputChannel);
+          // Failures surface when the read is awaited; this keeps an early prefetch from going unhandled.
+          reading.catch(() => {});
+          return reading;
+        };
+        let next = read(0);
+        for (let index = 0; index < remaining.length; index++) {
+          itemIndex += 1;
+          const fileName = path.basename(remaining[index].fsPath);
+          const current = next;
+          if (index + 1 < remaining.length) {
+            next = read(index + 1);
+          }
+          progress.report({
+            message:
+              totalItems > 1
+                ? `loading ${fileName} (${itemIndex}/${totalItems})`
+                : `loading ${fileName}`,
+          });
+          try {
+            await panel.loadContent({ ...(await current), target });
+            outputChannel.appendLine(`file loaded: ${fileName}`);
+          } catch (error) {
+            const message = `${fileName}: ${getErrorMessage(error)}`;
+            failures.push(message);
+            outputChannel.appendLine(`Error: failed to load ${message}`);
+          }
         }
       }
     },
   );
 
   outputChannel.appendLine(
-    `loaded ${files.length - failures.length} of ${files.length} file(s); ${failures.length} failed`,
+    `loaded ${totalItems - failures.length} of ${totalItems} item(s); ${failures.length} failed`,
   );
   if (failures.length > 0) {
     throw new Error(

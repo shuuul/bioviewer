@@ -1,6 +1,8 @@
-import type { SaveFile } from "@molstudio/react";
+import type { HostFileProvider, HostFsListing, SaveFile } from "@molstudio/react";
 import type {
+  ListDirResultMessage,
   LoadMessage,
+  ReadFileResultMessage,
   SaveResultMessage,
   WebviewToExtensionMessage,
 } from "../../shared/webviewProtocol";
@@ -18,6 +20,13 @@ async function gzip(bytes: Uint8Array): Promise<Uint8Array> {
   const stream = new Blob([bytes.buffer as ArrayBuffer])
     .stream()
     .pipeThrough(new CompressionStream("gzip"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
+  const stream = new Blob([bytes.buffer as ArrayBuffer])
+    .stream()
+    .pipeThrough(new DecompressionStream("gzip"));
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
@@ -40,7 +49,15 @@ export class ExtensionBridge {
     string,
     { resolve: () => void; reject: (error: Error) => void }
   >();
-  private nextSaveId = 0;
+  private readonly pendingListDirs = new Map<
+    string,
+    { resolve: (listing: HostFsListing) => void; reject: (error: Error) => void }
+  >();
+  private readonly pendingReadFiles = new Map<
+    string,
+    { resolve: (bytes: Uint8Array) => void; reject: (error: Error) => void }
+  >();
+  private nextRequestId = 0;
 
   constructor() {
     window.addEventListener("message", (event: MessageEvent<unknown>) => {
@@ -57,6 +74,10 @@ export class ExtensionBridge {
       const message = event.data;
       if (message.command === "saveResult") {
         this.settleSave(message);
+      } else if (message.command === "listDirResult") {
+        this.settleListDir(message);
+      } else if (message.command === "readFileResult") {
+        void this.settleReadFile(message);
       } else if (this.sink) {
         this.sink.enqueue(message);
       } else {
@@ -110,7 +131,7 @@ export class ExtensionBridge {
     // compress than they save.
     const gzipped = data.byteLength >= SAVE_GZIP_MIN_BYTES;
     const payload = gzipped ? await gzip(data) : data;
-    const requestId = String(++this.nextSaveId);
+    const requestId = String(++this.nextRequestId);
     await new Promise<void>((resolve, reject) => {
       this.pendingSaves.set(requestId, { resolve, reject });
       postToExtension({
@@ -122,6 +143,96 @@ export class ExtensionBridge {
       });
     });
   };
+
+  /** Bridges `vscode.workspace.fs` (local or remote SSH) to MolStudio's `HostFileProvider`. */
+  createFileProvider(label?: string): HostFileProvider {
+    return {
+      ...(label ? { label } : {}),
+      listDir: (dirPath, signal) =>
+        new Promise<HostFsListing>((resolve, reject) => {
+          if (signal?.aborted) {
+            reject(new Error("Directory listing was aborted."));
+            return;
+          }
+          const requestId = `ls-${++this.nextRequestId}`;
+          const onAbort = (): void => {
+            this.pendingListDirs.delete(requestId);
+            reject(new Error("Directory listing was aborted."));
+          };
+          signal?.addEventListener("abort", onAbort, { once: true });
+          this.pendingListDirs.set(requestId, {
+            resolve: (listing) => {
+              signal?.removeEventListener("abort", onAbort);
+              resolve(listing);
+            },
+            reject: (err) => {
+              signal?.removeEventListener("abort", onAbort);
+              reject(err);
+            },
+          });
+          postToExtension({
+            command: "listDir",
+            requestId,
+            ...(dirPath ? { path: dirPath } : {}),
+          });
+        }),
+      readFile: (filePath, signal) =>
+        new Promise<Uint8Array>((resolve, reject) => {
+          if (signal?.aborted) {
+            reject(new Error("File read was aborted."));
+            return;
+          }
+          const requestId = `rf-${++this.nextRequestId}`;
+          const onAbort = (): void => {
+            this.pendingReadFiles.delete(requestId);
+            reject(new Error("File read was aborted."));
+          };
+          signal?.addEventListener("abort", onAbort, { once: true });
+          this.pendingReadFiles.set(requestId, {
+            resolve: (bytes) => {
+              signal?.removeEventListener("abort", onAbort);
+              resolve(bytes);
+            },
+            reject: (err) => {
+              signal?.removeEventListener("abort", onAbort);
+              reject(err);
+            },
+          });
+          postToExtension({ command: "readFile", requestId, path: filePath });
+        }),
+    };
+  }
+
+  private settleListDir(message: ListDirResultMessage): void {
+    const pending = this.pendingListDirs.get(message.requestId);
+    if (!pending) {
+      return;
+    }
+    this.pendingListDirs.delete(message.requestId);
+    if (message.success) {
+      pending.resolve({ cwd: message.cwd, parent: message.parent, entries: message.entries });
+    } else {
+      pending.reject(new Error(message.error));
+    }
+  }
+
+  private async settleReadFile(message: ReadFileResultMessage): Promise<void> {
+    const pending = this.pendingReadFiles.get(message.requestId);
+    if (!pending) {
+      return;
+    }
+    this.pendingReadFiles.delete(message.requestId);
+    if (!message.success) {
+      pending.reject(new Error(message.error));
+      return;
+    }
+    try {
+      const bytes = message.gzipped ? await gunzip(message.data) : message.data;
+      pending.resolve(bytes);
+    } catch (error) {
+      pending.reject(error instanceof Error ? error : new Error(getErrorMessage(error)));
+    }
+  }
 
   private settleSave(message: SaveResultMessage): void {
     const pending = this.pendingSaves.get(message.requestId);

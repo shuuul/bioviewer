@@ -59,8 +59,8 @@
     "format:check": "oxfmt --check ."
   },
   "dependencies": {
-    "@molstudio/core": "^0.3.5",
-    "@molstudio/react": "^0.3.5",
+    "@molstudio/core": "^0.3.6",
+    "@molstudio/react": "^0.3.6",
     "molstar": "^5.13.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
@@ -135,7 +135,7 @@
     "menus": {
       "explorer/context": [
         {
-          "when": "resourcePath =~ /\\.(pdb|cif|mmcif|mcif|ent|map|mrc|ccp4|sdf|sd|mol|mol2|pdbqt|cmm)(\\.gz)?$/i",
+          "when": "resourcePath =~ /\\.(pdb|cif|mmcif|mcif|bcif|ent|map|mrc|ccp4|sdf|sd|mol|mol2|pdbqt|gro|xyz|cmm|psf|prmtop|parm7|top|xtc|trr|dcd|nc|nctraj|ncdf|lammpstrj)(\\.gz)?$/i",
           "command": "bioviewer.openFiles",
           "group": "navigation"
         },

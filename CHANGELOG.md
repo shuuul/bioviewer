@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## Unreleased
+
+- feat: update MolStudio to 0.3.6 and bridge `vscode.workspace.fs` as a `HostFileProvider` so users can browse Workspace/Remote files or switch to Local files directly inside MolStudio's file and trajectory dialogs (with automatic >1 MB gzip compression in remote sessions).
+- feat: support MD trajectory coordinate files (`.xtc`, `.trr`, `.dcd`, `.nc`, `.nctraj`, `.ncdf`, `.lammpstrj`), topologies (`.psf`, `.prmtop`, `.parm7`, `.top`), and `.bcif`/`.gro`/`.xyz` from the Explorer menu, multi-select, and folder opens with automatic same-directory topology/coordinate pairing.
+
 ## [0.7.1](https://github.com/shuuul/vsc-bioviewer/compare/v0.7.0...v0.7.1) (2026-12-08)
 
 - feat: use the MolStudio mark as the extension icon and align the gallery banner with MolStudio's night color.

@@ -23,9 +23,53 @@ export type LoadTarget =
   | { mode: "current"; batchId?: string; tabTitle?: string }
   | { mode: "tab"; tabId: string; batchId?: string };
 
+export interface TrajectoryPartLoad {
+  data: Uint8Array;
+  format: string;
+  isCompressed: boolean;
+  isBinary: boolean;
+  label: string;
+}
+
+export interface TrajectoryLoad {
+  command: "loadTrajectory";
+  label: string;
+  model: TrajectoryPartLoad;
+  coordinates: TrajectoryPartLoad;
+}
+
+export interface HostFsEntryWire {
+  name: string;
+  path: string;
+  kind: "file" | "directory";
+  size?: number;
+}
+
+export type ListDirResultMessage =
+  | {
+      command: "listDirResult";
+      requestId: string;
+      success: true;
+      cwd: string;
+      parent: string | null;
+      entries: HostFsEntryWire[];
+    }
+  | { command: "listDirResult"; requestId: string; success: false; error: string };
+
+export type ReadFileResultMessage =
+  | {
+      command: "readFileResult";
+      requestId: string;
+      success: true;
+      data: Uint8Array;
+      gzipped?: boolean;
+    }
+  | { command: "readFileResult"; requestId: string; success: false; error: string };
+
 export type LoadPayload =
   | { command: DatabaseCommand; accession: string; target: LoadTarget }
-  | (FileLoad & { target: LoadTarget });
+  | (FileLoad & { target: LoadTarget })
+  | (TrajectoryLoad & { target: LoadTarget });
 
 export type LoadMessage = LoadPayload & { requestId: string };
 
@@ -33,7 +77,11 @@ export type SaveResultMessage =
   | { command: "saveResult"; requestId: string; success: true }
   | { command: "saveResult"; requestId: string; success: false; error: string };
 
-export type ExtensionToWebviewMessage = LoadMessage | SaveResultMessage;
+export type ExtensionToWebviewMessage =
+  | LoadMessage
+  | SaveResultMessage
+  | ListDirResultMessage
+  | ReadFileResultMessage;
 
 /** Viewer preferences the extension persists across panels and sessions. */
 export interface ViewerSettings {
@@ -56,6 +104,7 @@ export interface EngineAssetConfig {
 export interface WebviewConfig {
   settings: ViewerSettings;
   displayLanguage: string;
+  remoteName?: string;
   engines: {
     surface: EngineAssetConfig;
     metrics: EngineAssetConfig;
@@ -81,6 +130,7 @@ export function isWebviewConfig(value: unknown): value is WebviewConfig {
     isRecord(value) &&
     isViewerSettings(value.settings) &&
     typeof value.displayLanguage === "string" &&
+    (value.remoteName === undefined || typeof value.remoteName === "string") &&
     isRecord(value.engines) &&
     isEngineAssetConfig(value.engines.surface) &&
     isEngineAssetConfig(value.engines.metrics) &&
@@ -106,7 +156,9 @@ export type WebviewToExtensionMessage =
     }
   | { command: "updateSettings"; settings: ViewerSettings }
   /** The viewer's own file picker action; `tabId` scopes it to the workspace tab it was invoked in. */
-  | { command: "openFiles"; tabId?: string };
+  | { command: "openFiles"; tabId?: string }
+  | { command: "listDir"; requestId: string; path?: string }
+  | { command: "readFile"; requestId: string; path: string };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -161,6 +213,10 @@ export function isWebviewToExtensionMessage(value: unknown): value is WebviewToE
       return isViewerSettings(value.settings);
     case "openFiles":
       return value.tabId === undefined || typeof value.tabId === "string";
+    case "listDir":
+      return hasRequestId(value) && (value.path === undefined || typeof value.path === "string");
+    case "readFile":
+      return hasRequestId(value) && hasString(value, "path");
     default:
       return false;
   }
@@ -185,6 +241,17 @@ function isLoadTarget(value: unknown): value is LoadTarget {
   }
 }
 
+function isTrajectoryPartLoad(value: unknown): value is TrajectoryPartLoad {
+  return (
+    isRecord(value) &&
+    value.data instanceof Uint8Array &&
+    hasString(value, "format") &&
+    typeof value.isCompressed === "boolean" &&
+    typeof value.isBinary === "boolean" &&
+    hasString(value, "label")
+  );
+}
+
 export function isExtensionToWebviewMessage(value: unknown): value is ExtensionToWebviewMessage {
   if (!isRecord(value) || !hasRequestId(value)) {
     return false;
@@ -206,8 +273,30 @@ export function isExtensionToWebviewMessage(value: unknown): value is ExtensionT
         hasString(value, "label") &&
         isLoadTarget(value.target)
       );
+    case "loadTrajectory":
+      return (
+        hasString(value, "label") &&
+        isTrajectoryPartLoad(value.model) &&
+        isTrajectoryPartLoad(value.coordinates) &&
+        isLoadTarget(value.target)
+      );
     case "saveResult":
       return value.success === true || (value.success === false && hasString(value, "error"));
+    case "listDirResult":
+      return (
+        (value.success === true &&
+          hasString(value, "cwd") &&
+          (value.parent === null || typeof value.parent === "string") &&
+          Array.isArray(value.entries)) ||
+        (value.success === false && hasString(value, "error"))
+      );
+    case "readFileResult":
+      return (
+        (value.success === true &&
+          value.data instanceof Uint8Array &&
+          (value.gzipped === undefined || typeof value.gzipped === "boolean")) ||
+        (value.success === false && hasString(value, "error"))
+      );
     default:
       return false;
   }

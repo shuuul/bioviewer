@@ -58,6 +58,12 @@ export function App({
     setSettings((current) => ({ ...current, ...change }));
   };
 
+  const fileProvider = useMemo(
+    () =>
+      bridge.createFileProvider(config.remoteName ? `Remote (${config.remoteName})` : "Workspace"),
+    [bridge, config.remoteName],
+  );
+
   return (
     <StudioWorkspace
       ref={workspaceRef}
@@ -66,10 +72,7 @@ export function App({
       onCustomColorsChange={(customColors) => update({ customColors })}
       locale={settings.locale ?? config.displayLanguage}
       onLocaleChange={(locale) => update({ locale })}
-      onOpenFile={(studio) => {
-        const tabId = controller.tabIdOf(studio);
-        postToExtension({ command: "openFiles", ...(tabId ? { tabId } : {}) });
-      }}
+      fileProvider={fileProvider}
       onTabReady={onTabReady}
       onTabClosed={(tab) => controller.handleTabClosed(tab)}
       onActiveStudioChange={(_studio, tab) => controller.handleActiveTab(tab)}

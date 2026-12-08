@@ -1,7 +1,8 @@
 import * as vscode from "vscode";
 import { promisify } from "util";
-import { gunzip } from "zlib";
+import { gunzip, gzip } from "zlib";
 import * as fs from "fs";
+import * as os from "os";
 import * as path from "path";
 import * as crypto from "crypto";
 import { getErrorMessage } from "../shared/errors";
@@ -237,6 +238,14 @@ export class BioViewerPanel {
               rawMessage.tabId,
             );
             break;
+
+          case "listDir":
+            void this._listDir(rawMessage.requestId, rawMessage.path);
+            break;
+
+          case "readFile":
+            void this._readFile(rawMessage.requestId, rawMessage.path);
+            break;
         }
       },
       null,
@@ -274,6 +283,93 @@ export class BioViewerPanel {
       const message = getErrorMessage(error);
       BioViewerPanel._outputChannel.appendLine(`Error: failed to save image - ${message}`);
       reply({ command: "saveResult", requestId, success: false, error: message });
+    }
+  }
+
+  /** Lists a workspace/remote directory for MolStudio's built-in Server/Local file browser. */
+  private async _listDir(requestId: string, dirPath?: string): Promise<void> {
+    const reply = (message: ExtensionToWebviewMessage): void => {
+      void this._panel.webview.postMessage(message);
+    };
+    try {
+      const rootFolder = vscode.workspace.workspaceFolders?.[0]?.uri;
+      const targetUri =
+        dirPath && dirPath.length > 0
+          ? vscode.Uri.file(dirPath)
+          : (rootFolder ?? vscode.Uri.file(os.homedir()));
+      const rawEntries = await vscode.workspace.fs.readDirectory(targetUri);
+      const entries = await Promise.all(
+        rawEntries
+          .filter(([name]) => !name.startsWith(".") && name !== "node_modules")
+          .map(async ([name, fileType]) => {
+            const childUri = vscode.Uri.joinPath(targetUri, name);
+            if (fileType === vscode.FileType.Directory) {
+              return { name, path: childUri.fsPath, kind: "directory" as const };
+            }
+            const stat = await Promise.resolve(vscode.workspace.fs.stat(childUri)).catch(
+              () => undefined,
+            );
+            return {
+              name,
+              path: childUri.fsPath,
+              kind: "file" as const,
+              ...(stat?.size !== undefined ? { size: stat.size } : {}),
+            };
+          }),
+      );
+      const cwd = targetUri.fsPath;
+      const parentDir = path.dirname(cwd);
+      reply({
+        command: "listDirResult",
+        requestId,
+        success: true,
+        cwd,
+        parent: parentDir === cwd ? null : parentDir,
+        entries,
+      });
+    } catch (error) {
+      reply({
+        command: "listDirResult",
+        requestId,
+        success: false,
+        error: getErrorMessage(error),
+      });
+    }
+  }
+
+  /** Reads a workspace/remote file for MolStudio's file browser, gzipping >1 MB in remote sessions. */
+  private async _readFile(requestId: string, filePath: string): Promise<void> {
+    const reply = (message: ExtensionToWebviewMessage): void => {
+      void this._panel.webview.postMessage(message);
+    };
+    try {
+      const bytes = await vscode.workspace.fs.readFile(vscode.Uri.file(filePath));
+      const isRemote = Boolean(vscode.env.remoteName);
+      const alreadyGz = filePath.toLowerCase().endsWith(".gz");
+      if (isRemote && !alreadyGz && bytes.byteLength >= 1024 * 1024) {
+        const compressed = await gzipAsync(bytes, { level: 1 });
+        reply({
+          command: "readFileResult",
+          requestId,
+          success: true,
+          data: new Uint8Array(compressed.buffer, compressed.byteOffset, compressed.byteLength),
+          gzipped: true,
+        });
+        return;
+      }
+      reply({
+        command: "readFileResult",
+        requestId,
+        success: true,
+        data: new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength),
+      });
+    } catch (error) {
+      reply({
+        command: "readFileResult",
+        requestId,
+        success: false,
+        error: getErrorMessage(error),
+      });
     }
   }
 
@@ -555,6 +651,7 @@ export class BioViewerPanel {
         const config: WebviewConfig = {
           settings: this._readSettings(),
           displayLanguage: vscode.env.language,
+          ...(vscode.env.remoteName ? { remoteName: vscode.env.remoteName } : {}),
           engines: {
             surface: {
               wasmUrl: asset("molstudio", "molstudio-wasm-engine.wasm"),
@@ -607,6 +704,7 @@ export class BioViewerPanel {
 }
 
 const gunzipAsync = promisify(gunzip);
+const gzipAsync = promisify(gzip);
 
 function escapeAttribute(value: string): string {
   return value

@@ -1,7 +1,15 @@
-import type { MarkerSet, MolStudio, StructureFormat, VolumeFormat } from "@molstudio/core";
+import type {
+  CoordinatesFormat,
+  MarkerSet,
+  MolStudio,
+  StructureFormat,
+  TrajectoryModelFormat,
+  VolumeFormat,
+} from "@molstudio/core";
 import type {
   FileLoad,
   LoadMessage,
+  TrajectoryPartLoad,
   WebviewToExtensionMessage,
 } from "../../shared/webviewProtocol";
 import { parseCmmMarkerSets } from "./cmmMarkers";
@@ -19,7 +27,9 @@ export type ViewerBackend = Pick<
   | "loadStructure"
   | "loadVolume"
   | "loadMarkers"
->;
+> & {
+  loadTrajectory?: MolStudio["loadTrajectory"];
+};
 
 /**
  * Runs extension load requests against one viewer one at a time and settles each with a
@@ -188,6 +198,30 @@ export class ViewerController {
         return this.withContext(`markers ${message.label}`, () =>
           this.loadMarkers(viewer, message),
         );
+      case "loadTrajectory": {
+        if (!viewer.loadTrajectory) {
+          throw new Error(
+            `Failed to load trajectory ${message.label}: the classic viewer does not support MD trajectories. Switch bioviewer.viewer to studio.`,
+          );
+        }
+        const modelData = await this.decodePart(message.model);
+        const coordData = await this.decodePart(message.coordinates);
+        await this.withContext(`trajectory ${message.label}`, () =>
+          viewer.loadTrajectory!({
+            model: {
+              data: modelData,
+              label: message.model.label,
+              format: message.model.format as TrajectoryModelFormat,
+            },
+            coordinates: {
+              data: coordData,
+              label: message.coordinates.label,
+              format: message.coordinates.format as CoordinatesFormat,
+            },
+          }),
+        );
+        return `Loaded trajectory: ${message.label}`;
+      }
     }
   }
 
@@ -211,6 +245,15 @@ export class ViewerController {
 
   private async decodeText(message: FileLoad): Promise<string> {
     return new TextDecoder().decode(await this.decode(message));
+  }
+
+  private async decodePart(part: TrajectoryPartLoad): Promise<string | Uint8Array<ArrayBuffer>> {
+    let bytes = part.data as Uint8Array<ArrayBuffer>;
+    if (part.isCompressed) {
+      this.report({ command: "debug", message: "decompressing gzip content in webview" });
+      bytes = await gunzip(bytes);
+    }
+    return part.isBinary ? bytes : new TextDecoder().decode(bytes);
   }
 
   /** Loads each marker_set of a CMM file as its own object, so sets show, hide and restyle separately. */
